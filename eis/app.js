@@ -1663,14 +1663,13 @@
       k.total_blocks
     )} blocks`;
 
-    // Visual Widgets & Charts
+    // Visual Widgets & Charts (Aggregate Only — Zero Per-User Activity Surveillance)
     renderGrowthAreaChart(series);
     renderActivationFunnel(ins.funnel);
     renderGenderChart(d.gender_breakdown, Number(k.total_users || 0));
     renderAgeChart(d.age_brackets);
     renderEngagementChart(d);
     renderActivityHeatmap(ins.activity_heatmap);
-    renderTopUsersLeaderboard(ins.top_users, d.users);
   }
 
   function chartThemeTokens() {
@@ -2144,8 +2143,6 @@
     let rows = all.filter((u) => {
       if (g !== 'all' && (u.gender || 'Unspecified') !== g) return false;
       if (st === 'online' && !u.is_online) return false;
-      if (st === 'friends' && Number(u.friends_count || 0) === 0) return false;
-      if (st === 'voice' && Number(u.call_seconds_used || 0) === 0) return false;
       if (st === 'reported' && Number(u.reports_received || 0) === 0) return false;
       if (st === 'reporter' && Number(u.reports_filed || 0) === 0) return false;
       if (q) {
@@ -2157,16 +2154,8 @@
 
     rows = [...rows].sort((a, b) => {
       switch (sort) {
-        case 'last_seen':
-          return new Date(b.last_seen || 0) - new Date(a.last_seen || 0);
-        case 'chats':
-          return Number(b.chats_count || 0) - Number(a.chats_count || 0);
-        case 'friends':
-          return Number(b.friends_count || 0) - Number(a.friends_count || 0);
         case 'reports':
           return Number(b.reports_received || 0) - Number(a.reports_received || 0);
-        case 'voice':
-          return Number(b.call_seconds_used || 0) - Number(a.call_seconds_used || 0);
         default:
           return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       }
@@ -2182,18 +2171,16 @@
     const online = Number(k.online_now || 0);
     const onlinePct = total > 0 ? Math.round((online / total) * 100) : 0;
     const withPhoto = users.filter((u) => Boolean(safeImageUrl(u.image_url))).length;
-    const chatted = users.filter((u) => Number(u.chats_count || 0) > 0).length;
-    const madeFriends = users.filter((u) => Number(u.friends_count || 0) > 0).length;
-    const usedVoice = users.filter((u) => Number(u.call_seconds_used || 0) > 0).length;
+    const retPct = Number(k.retention_pct ?? 100);
 
     $('usr-kpi-total').textContent = fmtNumber(total);
     $('usr-kpi-new').textContent = `+${fmtNumber(k.new_7d)} joined last 7d`;
     $('usr-kpi-online').textContent = fmtNumber(online);
     $('usr-kpi-online-pct').textContent = `${onlinePct}% live presence`;
-    $('usr-kpi-chatted').textContent = fmtNumber(chatted);
+    $('usr-kpi-chatted').textContent = `+${fmtNumber(k.new_30d)}`;
     $('usr-kpi-photo').textContent = `${fmtNumber(withPhoto)} with profile photo`;
-    $('usr-kpi-friends').textContent = fmtNumber(madeFriends);
-    $('usr-kpi-voice').textContent = `${fmtNumber(usedVoice)} used voice calls`;
+    $('usr-kpi-friends').textContent = `${fmtDecimal(retPct, 1)}%`;
+    $('usr-kpi-voice').textContent = `${fmtNumber(k.deleted_total)} accounts left`;
 
     renderUsersTable();
   }
@@ -2207,7 +2194,7 @@
 
     const tbody = $('users-tbody');
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-state-title">No matching users</div><div>Try clearing your search or status filter.</div></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-title">No matching users</div><div>Try clearing your search or status filter.</div></div></td></tr>`;
       return;
     }
 
@@ -2219,9 +2206,7 @@
         const avatarHtml = img
           ? `<img src="${escapeHtml(img)}" alt="" class="avatar" loading="lazy" />`
           : `<div class="avatar ${avCls}">${initial}</div>`;
-        const voiceMins = (Number(u.call_seconds_used || 0) / 60).toFixed(1);
         const repCnt = Number(u.reports_received || 0);
-        const friendsCnt = Number(u.friends_count || 0);
 
         return `
           <tr class="clickable-row" data-user-id="${escapeHtml(u.id)}">
@@ -2239,20 +2224,9 @@
             <td>
               <span class="presence-badge">
                 <span class="presence-dot ${u.is_online ? 'online' : ''}"></span>
-                <span>${u.is_online ? 'Online now' : fmtRelative(u.last_seen)}</span>
+                <span>${u.is_online ? 'Online' : 'Registered'}</span>
               </span>
             </td>
-            <td class="num">${fmtNumber(u.chats_count)}</td>
-            <td class="num">${
-              friendsCnt > 0
-                ? `<span class="chip chip-amber">${fmtNumber(friendsCnt)}</span>`
-                : '<span class="muted">0</span>'
-            }</td>
-            <td class="num">${
-              Number(voiceMins) > 0
-                ? `<span class="chip chip-cyan">${voiceMins}m</span>`
-                : '<span class="muted">0.0m</span>'
-            }</td>
             <td class="num">${
               repCnt > 0
                 ? `<span class="chip chip-rose">${fmtNumber(repCnt)}</span>`
@@ -2282,15 +2256,6 @@
       ? `<img src="${escapeHtml(img)}" alt="" class="avatar drawer-avatar" />`
       : `<div class="avatar drawer-avatar ${avCls}">${initial}</div>`;
 
-    const funnelStage =
-      Number(u.friends_count || 0) > 0
-        ? 'Made a Friend'
-        : Number(u.chats_count || 0) > 0
-          ? 'Had a Conversation'
-          : safeImageUrl(u.image_url)
-            ? 'Added Profile Photo'
-            : 'Signed Up';
-
     $('drawer-body').innerHTML = `
       <div class="drawer-hero">
         ${avatarHtml}
@@ -2300,9 +2265,8 @@
           <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             ${genderBadgeHtml(u.gender)}
             <span class="chip ${u.is_online ? 'chip-emerald' : ''}">${
-              u.is_online ? 'Online Now' : `Seen ${fmtRelative(u.last_seen)}`
+              u.is_online ? 'Online' : 'Registered'
             }</span>
-            <span class="chip chip-soft">${funnelStage}</span>
           </div>
         </div>
       </div>
@@ -2316,23 +2280,11 @@
           <div class="drawer-stat-lbl">Joined</div>
           <div class="drawer-stat-val" style="font-size:14px">${fmtDate(u.created_at)}</div>
         </div>
-        <div class="drawer-stat">
-          <div class="drawer-stat-lbl">Conversations</div>
-          <div class="drawer-stat-val">${fmtNumber(u.chats_count)}</div>
-        </div>
-        <div class="drawer-stat">
-          <div class="drawer-stat-lbl">Revealed Friends</div>
-          <div class="drawer-stat-val">${fmtNumber(u.friends_count)}</div>
-        </div>
-        <div class="drawer-stat">
-          <div class="drawer-stat-lbl">Voice Talk Time</div>
-          <div class="drawer-stat-val">${(Number(u.call_seconds_used || 0) / 60).toFixed(1)} min</div>
-        </div>
-        <div class="drawer-stat">
+        <div class="drawer-stat" style="grid-column: span 2">
           <div class="drawer-stat-lbl">Safety Flags</div>
-          <div class="drawer-stat-val" style="font-size:14.5px">${fmtNumber(u.reports_received)} rec · ${fmtNumber(
-            u.reports_filed
-          )} filed · ${fmtNumber(u.blocks_received)} blk</div>
+          <div class="drawer-stat-val" style="font-size:14.5px">${fmtNumber(
+            u.reports_received
+          )} received · ${fmtNumber(u.reports_filed)} filed</div>
         </div>
       </div>
 
@@ -3173,7 +3125,7 @@
     const rows = getFilteredDeletions();
     const tbody = $('deletions-tbody');
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-state-title">No deleted or left accounts recorded</div><div>PostgreSQL trigger <code>trg_log_user_account_deletion</code> automatically captures profile, tenure, chat count, and exit reason whenever a user leaves.</div></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">No deleted or left accounts recorded</div><div>PostgreSQL trigger <code>trg_log_user_account_deletion</code> automatically captures exit tenure and reason whenever a user leaves.</div></div></td></tr>`;
       return;
     }
 
@@ -3188,7 +3140,6 @@
           <td>${genderBadgeHtml(row.gender)}</td>
           <td>${row.age_at_deletion ?? '—'}</td>
           <td class="num"><span class="chip chip-cyan">${fmtNumber(row.days_active)}d</span></td>
-          <td class="num">${fmtNumber(row.chats_count)}</td>
           <td class="num">${
             Number(row.reports_received || 0) > 0
               ? `<span class="chip chip-rose">${fmtNumber(row.reports_received)}</span>`
@@ -3240,35 +3191,10 @@
     $('safety-blocks-pill').textContent = `${fmtNumber(k.total_blocks)} shielded pairs`;
     $('queue-liquidity-copy').textContent =
       qCount >= 2
-        ? `${fmtNumber(qCount)} testers are actively searching in the live queue right now — instant pairing ready!`
+        ? `${fmtNumber(qCount)} members are actively searching in the live queue right now — instant pairing ready!`
         : qCount === 1
           ? '1 member is currently waiting in the live match queue for a partner.'
-          : `Match queue is currently idle (${fmtNumber(online)} members online in existing chats or browsing).`;
-
-    const blocks = getFilteredBlocks();
-    const tbody = $('blocks-tbody');
-    if (blocks.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-state-title">No blocked pairs match this view</div><div>Peer blocks recorded in <code>public.blocked_users</code> appear here automatically.</div></div></td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = blocks
-      .map(
-        (b) => `
-        <tr>
-          <td>
-            <div class="user-name">${escapeHtml(b.blocker_name)}</div>
-            <div class="user-email">${escapeHtml(b.blocker_email)}</div>
-          </td>
-          <td><span class="chip chip-rose">Blocked →</span></td>
-          <td>
-            <div class="user-name">${escapeHtml(b.blocked_name)}</div>
-            <div class="user-email">${escapeHtml(b.blocked_email)}</div>
-          </td>
-          <td class="muted">${fmtDateTime(b.created_at)}</td>
-        </tr>`
-      )
-      .join('');
+          : `Match queue is currently idle (${fmtNumber(online)} members online).`;
   }
 
   /* ------------------------------------------------------------------------
@@ -3636,11 +3562,7 @@
         'Gender',
         'Age',
         'Online',
-        'Chats',
-        'Friends',
-        'Voice Mins',
-        'Reports',
-        'Blocks',
+        'Reports Received',
         'Joined',
       ];
       rows = getFilteredUsers().map((u) => [
@@ -3650,11 +3572,7 @@
         u.gender,
         u.age ?? '',
         u.is_online,
-        u.chats_count,
-        u.friends_count,
-        (Number(u.call_seconds_used || 0) / 60).toFixed(1),
         u.reports_received,
-        u.blocks_received,
         u.created_at,
       ]);
     } else if (targetTab === 'bugs') {
@@ -3724,7 +3642,6 @@
         'Gender',
         'Age',
         'Days Active',
-        'Chats',
         'Reports',
         'Reason',
         'Joined At',
@@ -3737,30 +3654,20 @@
         d.gender,
         d.age_at_deletion ?? '',
         d.days_active,
-        d.chats_count,
         d.reports_received,
         d.reason,
         d.joined_at,
         d.deleted_at,
       ]);
     } else if (targetTab === 'safety') {
-      filename = 'penguin-safety-blocks.csv';
-      headers = [
-        'Block ID',
-        'Blocker',
-        'Blocker Email',
-        'Blocked User',
-        'Blocked Email',
-        'Blocked At',
+      filename = 'penguin-safety-summary.csv';
+      headers = ['Metric', 'Value'];
+      rows = [
+        ['active_match_queue', state.data.kpis?.active_queue ?? 0],
+        ['shielded_block_pairs', state.data.kpis?.total_blocks ?? 0],
+        ['completed_voice_calls', state.data.kpis?.total_calls ?? 0],
+        ['total_voice_minutes', state.data.kpis?.total_voice_minutes ?? 0],
       ];
-      rows = getFilteredBlocks().map((b) => [
-        b.id,
-        b.blocker_name,
-        b.blocker_email,
-        b.blocked_name,
-        b.blocked_email,
-        b.created_at,
-      ]);
     } else if (targetTab === 'broadcast') {
       filename = 'penguin-official-broadcasts.csv';
       headers = ['ID', 'Title', 'Message', 'Sent By', 'In-App Recipients', 'Push Sent', 'Dispatched At'];
@@ -3999,8 +3906,8 @@
     });
     bindPillGroup('deletions-gender-filter', 'deletionsGender', () => renderDeletionsSection());
 
-    // Blocks search filter
-    $('blocks-search').addEventListener('input', (e) => {
+    // Blocks search filter (optional if present)
+    $('blocks-search')?.addEventListener('input', (e) => {
       state.filters.blocksSearch = e.target.value;
       renderSafetySection();
     });

@@ -6,7 +6,9 @@
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
 
-  let resolvedApkUrl = null;
+  const DIRECT_APK_GATEWAY =
+    "https://yeydspjcnjvpxivgodmy.supabase.co/functions/v1/download-apk";
+  let resolvedApkUrl = DIRECT_APK_GATEWAY;
   let resolvedApkName = "penguin-alpha.apk";
   let releaseCheckComplete = false;
 
@@ -467,7 +469,9 @@
   }
 
   function applyResolvedRelease(release, asset) {
-    resolvedApkUrl = asset.browser_download_url;
+    // Always route downloads through DIRECT_APK_GATEWAY so Android App Links
+    // never hijack `github.com` into the GitHub app login screen.
+    resolvedApkUrl = DIRECT_APK_GATEWAY;
     resolvedApkName = asset.name || "penguin-alpha.apk";
 
     const tag = release.tag_name || "v0.1.0-alpha";
@@ -508,6 +512,32 @@
   }
 
   async function resolveLatestApkRelease() {
+    // 1. Primary: query edge gateway metadata (zero GitHub rate-limit issues, direct binary stream)
+    try {
+      const gwRes = await fetch(`${DIRECT_APK_GATEWAY}?meta=1`, {
+        headers: { Accept: "application/json" }
+      });
+      if (gwRes.ok) {
+        const meta = await gwRes.json();
+        if (meta && meta.tag_name) {
+          applyResolvedRelease(
+            {
+              tag_name: meta.tag_name,
+              published_at: meta.published_at,
+              prerelease: meta.prerelease
+            },
+            {
+              name: meta.name || "penguin-alpha.apk",
+              size: Number(meta.size || 0),
+              browser_download_url: DIRECT_APK_GATEWAY
+            }
+          );
+          releaseCheckComplete = true;
+          return;
+        }
+      }
+    } catch (_) {}
+
     const hostname = (window.location.hostname || "").toLowerCase();
     const hostOwner = hostname.endsWith(".github.io")
       ? hostname.replace(".github.io", "").trim()

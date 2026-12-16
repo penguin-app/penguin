@@ -551,50 +551,36 @@
           </article>
         </div>
 
-        <!-- Row 3: 7x24 Kampala Activity Heatmap + Top Active Users Leaderboard -->
-        <div class="overview-grid-primary">
-          <article class="card surface-card" id="heatmap-card">
-            <div class="card-head">
-              <div>
-                <span class="section-tag tag-cyan">Kampala Time (EAT · UTC+3)</span>
-                <h3 class="card-title">7×24 Activity Heatmap</h3>
-                <p class="card-sub">Hourly engagement density across days of the week — time your Beta pushes &amp; match events</p>
-              </div>
-              <div class="heatmap-meta-pills">
-                <span class="badge-pill badge-cyan" id="heatmap-peak-badge">Peak: —</span>
-              </div>
+        <!-- Row 3: Overall 7x24 Kampala Activity Heatmap (Aggregate Platform Density Only) -->
+        <article class="card surface-card" id="heatmap-card">
+          <div class="card-head">
+            <div>
+              <span class="section-tag tag-cyan">Kampala Time (EAT · UTC+3)</span>
+              <h3 class="card-title">Overall 7×24 Platform Activity</h3>
+              <p class="card-sub">Aggregate hourly usage across days of the week — zero individual user tracking</p>
             </div>
+            <div class="heatmap-meta-pills">
+              <span class="badge-pill badge-cyan" id="heatmap-peak-badge">Peak: —</span>
+            </div>
+          </div>
 
-            <div class="heatmap-scroll">
-              <div id="activity-heatmap-grid" class="heatmap-wrap" aria-label="7 by 24 hourly activity heatmap"></div>
-            </div>
+          <div class="heatmap-scroll">
+            <div id="activity-heatmap-grid" class="heatmap-wrap" aria-label="7 by 24 hourly activity heatmap"></div>
+          </div>
 
-            <div class="heatmap-footer">
-              <span class="muted" id="heatmap-total-label">Hourly message &amp; session events</span>
-              <div class="heatmap-legend">
-                <span class="muted">Quiet</span>
-                <span class="hm-swatch hm-lvl-0"></span>
-                <span class="hm-swatch hm-lvl-1"></span>
-                <span class="hm-swatch hm-lvl-2"></span>
-                <span class="hm-swatch hm-lvl-3"></span>
-                <span class="hm-swatch hm-lvl-4"></span>
-                <span class="muted">Hotspot</span>
-              </div>
+          <div class="heatmap-footer">
+            <span class="muted" id="heatmap-total-label">Aggregate hourly platform density</span>
+            <div class="heatmap-legend">
+              <span class="muted">Quiet</span>
+              <span class="hm-swatch hm-lvl-0"></span>
+              <span class="hm-swatch hm-lvl-1"></span>
+              <span class="hm-swatch hm-lvl-2"></span>
+              <span class="hm-swatch hm-lvl-3"></span>
+              <span class="hm-swatch hm-lvl-4"></span>
+              <span class="muted">Hotspot</span>
             </div>
-          </article>
-
-          <article class="card surface-card" id="leaderboard-card">
-            <div class="card-head">
-              <div>
-                <span class="section-tag tag-emerald">Power Testers</span>
-                <h3 class="card-title">Top Active Users</h3>
-                <p class="card-sub">Most engaged members by message volume</p>
-              </div>
-              <button type="button" class="link-btn" data-jump="users">Full Directory →</button>
-            </div>
-            <div id="top-users-list" class="leaderboard-list"></div>
-          </article>
-        </div>
+          </div>
+        </article>
       </section>
 
       <!-- ================================================================= -->
@@ -613,14 +599,14 @@
             <span class="mini-kpi-sub" id="usr-kpi-online-pct">0% live presence</span>
           </article>
           <article class="mini-kpi surface-card accent-top-cyan">
-            <span class="mini-kpi-lbl">Had a Conversation</span>
+            <span class="mini-kpi-lbl">Joined (Last 30d)</span>
             <span class="mini-kpi-val" id="usr-kpi-chatted">0</span>
             <span class="mini-kpi-sub" id="usr-kpi-photo">0 with profile photo</span>
           </article>
           <article class="mini-kpi surface-card accent-top-amber">
-            <span class="mini-kpi-lbl">Made Mutual Friends</span>
-            <span class="mini-kpi-val" id="usr-kpi-friends">0</span>
-            <span class="mini-kpi-sub" id="usr-kpi-voice">0 used voice calls</span>
+            <span class="mini-kpi-lbl">Platform Retention</span>
+            <span class="mini-kpi-val" id="usr-kpi-friends">100%</span>
+            <span class="mini-kpi-sub" id="usr-kpi-voice">0 accounts left</span>
           </article>
         </div>
 
@@ -642,19 +628,13 @@
               <select id="users-status-filter" class="select-input" aria-label="Filter users by status">
                 <option value="all">All Members</option>
                 <option value="online">Online Now</option>
-                <option value="friends">Has Friends</option>
-                <option value="voice">Used Voice</option>
                 <option value="reported">Was Reported</option>
                 <option value="reporter">Filed a Report</option>
               </select>
 
               <select id="users-sort" class="select-input" aria-label="Sort users">
                 <option value="newest">Newest Joined</option>
-                <option value="last_seen">Recently Active</option>
-                <option value="chats">Most Chats</option>
-                <option value="friends">Most Friends</option>
-                <option value="voice">Most Voice Mins</option>
-                <option value="reports">Most Reports</option>
+                <option value="reports">Safety Reports</option>
               </select>
 
               <button type="button" id="btn-export-users" class="btn btn-ghost">
@@ -666,7 +646,7 @@
 
           <div class="table-meta-bar">
             <span id="users-count-label">Showing 0 users</span>
-            <span class="muted">Click any row to inspect full user intelligence drawer</span>
+            <span class="muted">Overall registered member directory (private chats &amp; calls are never tracked per user)</span>
           </div>
 
           <div class="table-scroll">
@@ -676,10 +656,7 @@
                   <th>Member</th>
                   <th>Gender</th>
                   <th>Age</th>
-                  <th>Live Presence</th>
-                  <th class="num">Chats</th>
-                  <th class="num">Friends</th>
-                  <th class="num">Voice</th>
+                  <th>Presence</th>
                   <th class="num">Reports</th>
                   <th>Joined</th>
                 </tr>
@@ -948,7 +925,6 @@
                   <th>Gender</th>
                   <th>Age</th>
                   <th class="num">Days Active</th>
-                  <th class="num">Chats</th>
                   <th class="num">Reports</th>
                   <th>Exit Reason</th>
                   <th>Joined</th>
@@ -1001,33 +977,6 @@
             <span class="mini-kpi-val" id="safety-kpi-calls">0</span>
             <span class="mini-kpi-sub" id="safety-kpi-voice-mins">0.0 total call minutes</span>
           </article>
-        </div>
-
-        <div class="card surface-card">
-          <div class="toolbar">
-            <div>
-              <h3 class="card-title">Blocked Users Relationship Log</h3>
-              <p class="card-sub">Peer blocks recorded in <code>public.blocked_users</code> to enforce permanent match separation</p>
-            </div>
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="blocks-search" type="search" placeholder="Search blocker or blocked user…" />
-            </div>
-          </div>
-
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Initiated By (Blocker)</th>
-                  <th>Relationship</th>
-                  <th>Blocked Account</th>
-                  <th>Recorded At</th>
-                </tr>
-              </thead>
-              <tbody id="blocks-tbody"></tbody>
-            </table>
-          </div>
         </div>
       </section>
 
@@ -1179,8 +1128,8 @@
   <aside id="user-drawer" class="drawer surface-card hidden" aria-hidden="true">
     <div class="drawer-head">
       <div>
-        <span class="section-tag tag-violet">Member Profile</span>
-        <h3 class="card-title">User Intelligence</h3>
+        <span class="section-tag tag-violet">Member Account</span>
+        <h3 class="card-title">Account Overview</h3>
       </div>
       <button type="button" id="close-drawer" class="icon-btn" aria-label="Close drawer">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
