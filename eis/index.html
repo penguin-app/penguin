@@ -236,6 +236,9 @@
             <div class="admin-email" id="admin-email">sergiobrey7@gmail.com</div>
             <div class="admin-role" id="admin-role-label">Super Admin</div>
           </div>
+          <button type="button" id="btn-open-password-modal" class="icon-btn" title="Change admin password" aria-label="Change admin password">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
           <button type="button" id="btn-logout" class="icon-btn" title="Sign out" aria-label="Sign out">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
@@ -641,7 +644,8 @@
                 <option value="online">Online Now</option>
                 <option value="friends">Has Friends</option>
                 <option value="voice">Used Voice</option>
-                <option value="reported">Has Reports</option>
+                <option value="reported">Was Reported</option>
+                <option value="reporter">Filed a Report</option>
               </select>
 
               <select id="users-sort" class="select-input" aria-label="Sort users">
@@ -800,17 +804,17 @@
           <article class="mini-kpi surface-card accent-top-violet">
             <span class="mini-kpi-lbl">Unique Flagged Users</span>
             <span class="mini-kpi-val" id="rep-kpi-unique">0</span>
-            <span class="mini-kpi-sub">Distinct accounts reported</span>
+            <span class="mini-kpi-sub" id="rep-kpi-reporters-sub">0 distinct accounts reported</span>
           </article>
           <article class="mini-kpi surface-card accent-top-cyan">
-            <span class="mini-kpi-lbl">Peer Blocks</span>
-            <span class="mini-kpi-val" id="rep-kpi-blocks">0</span>
-            <span class="mini-kpi-sub">Member-initiated blocks</span>
+            <span class="mini-kpi-lbl">People Who Reported</span>
+            <span class="mini-kpi-val" id="rep-kpi-reporters">0</span>
+            <span class="mini-kpi-sub" id="rep-kpi-blocks-sub">0 peer blocks recorded</span>
           </article>
         </div>
 
-        <!-- Report Reasons Breakdown & Repeat-Offender Watch -->
-        <div class="split-grid">
+        <!-- Report Reasons, People Who Reported, & Repeat-Offender Watch -->
+        <div class="overview-grid-tri" style="margin-bottom:18px">
           <article class="card surface-card">
             <div class="card-head">
               <div>
@@ -825,9 +829,20 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-amber">Risk Watchlist</span>
-                <h3 class="card-title">Repeat-Offender Spotlight</h3>
-                <p class="card-sub">Accounts with highest cumulative report counts</p>
+                <span class="section-tag tag-cyan">Community Reporters</span>
+                <h3 class="card-title">People Who Have Reported</h3>
+                <p class="card-sub">Members who submitted safety reports</p>
+              </div>
+            </div>
+            <div id="reporters-spotlight-list" class="compact-list"></div>
+          </article>
+
+          <article class="card surface-card">
+            <div class="card-head">
+              <div>
+                <span class="section-tag tag-amber">Reported Accounts</span>
+                <h3 class="card-title">Reported Users Watchlist</h3>
+                <p class="card-sub">Accounts with community reports filed against them</p>
               </div>
             </div>
             <div id="repeat-offenders-list" class="compact-list"></div>
@@ -1173,5 +1188,73 @@
     </div>
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
+
+  <!-- Change Admin Password Modal -->
+  <div id="password-modal" class="eis-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+    <div class="eis-modal-card surface-card">
+      <div class="drawer-head">
+        <div>
+          <span class="section-tag tag-violet">Admin Security</span>
+          <h3 id="pwd-modal-title" class="card-title">Change EIS Admin Password</h3>
+        </div>
+        <button type="button" id="close-password-modal" class="icon-btn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="change-password-form" class="auth-form" style="margin-top:14px">
+        <p class="muted">Updates your Supabase Auth password immediately without requiring an email link. Existing mobile sessions stay signed in.</p>
+        <label class="field">
+          <span class="field-label">New Password</span>
+          <input id="new-admin-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Minimum 8 characters" />
+        </label>
+        <label class="field">
+          <span class="field-label">Confirm New Password</span>
+          <input id="confirm-admin-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Re-enter new password" />
+        </label>
+        <div id="pwd-modal-status" class="bcast-status-box hidden" role="status"></div>
+        <button type="submit" id="pwd-submit-btn" class="btn btn-primary btn-block">
+          <span class="btn-label">Update Password</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Direct Official Penguin Message Modal (Single User) -->
+  <div id="direct-msg-modal" class="eis-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dmsg-modal-title">
+    <div class="eis-modal-card surface-card">
+      <div class="drawer-head">
+        <div>
+          <span class="section-tag tag-violet">Penguin Official Chat</span>
+          <h3 id="dmsg-modal-title" class="card-title">Send Official Message</h3>
+        </div>
+        <button type="button" id="close-direct-msg-modal" class="icon-btn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="direct-msg-form" class="auth-form" style="margin-top:14px">
+        <input id="dmsg-target-uid" type="hidden" />
+        <div class="muted">Recipient: <strong id="dmsg-target-label" style="color:var(--text)">Member</strong></div>
+        <label class="field">
+          <span class="field-label">Title</span>
+          <input id="dmsg-title" type="text" maxlength="140" required placeholder="e.g. Notice from Penguin Team 🐧" />
+        </label>
+        <label class="field">
+          <span class="field-label">Official Message</span>
+          <textarea id="dmsg-body" class="bcast-textarea" style="min-height:96px" maxlength="2000" required placeholder="Write the verified Penguin Official message for this member…"></textarea>
+        </label>
+        <label class="bcast-toggle-box">
+          <input id="dmsg-send-push" type="checkbox" checked />
+          <div>
+            <div class="bcast-toggle-title">Also send instant phone Push Notification</div>
+            <div class="bcast-toggle-sub">Delivers into their Penguin Official Chat and buzzes their phone if active.</div>
+          </div>
+        </label>
+        <div id="dmsg-status" class="bcast-status-box hidden" role="status"></div>
+        <button type="submit" id="dmsg-submit-btn" class="btn btn-primary btn-block">
+          <span class="btn-label">Send via Penguin Official</span>
+        </button>
+      </form>
+    </div>
+  </div>
 </body>
 </html>

@@ -2147,6 +2147,7 @@
       if (st === 'friends' && Number(u.friends_count || 0) === 0) return false;
       if (st === 'voice' && Number(u.call_seconds_used || 0) === 0) return false;
       if (st === 'reported' && Number(u.reports_received || 0) === 0) return false;
+      if (st === 'reporter' && Number(u.reports_filed || 0) === 0) return false;
       if (q) {
         const hay = `${u.display_name || ''} ${u.email || ''} ${u.id || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -2329,10 +2330,21 @@
         </div>
         <div class="drawer-stat">
           <div class="drawer-stat-lbl">Safety Flags</div>
-          <div class="drawer-stat-val">${fmtNumber(u.reports_received)} rep · ${fmtNumber(
-            u.blocks_received
-          )} blk</div>
+          <div class="drawer-stat-val" style="font-size:14.5px">${fmtNumber(u.reports_received)} rec · ${fmtNumber(
+            u.reports_filed
+          )} filed · ${fmtNumber(u.blocks_received)} blk</div>
         </div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button
+          type="button"
+          class="btn btn-primary btn-block"
+          data-official-msg-uid="${escapeHtml(u.id)}"
+          data-official-msg-name="${escapeHtml(u.display_name || u.email || 'Member')}"
+        >
+          Send Message via Penguin Official Chat
+        </button>
       </div>
 
       <div class="drawer-stat">
@@ -2720,10 +2732,38 @@
   function renderReportsSection(d = state.data) {
     if (!d) return;
     const k = d.kpis || {};
+    const knownUsers = new Set(asArray(d.users).map((u) => String(u.id)));
+
+    const seenReporters = new Map();
+    for (const r of asArray(d.reports)) {
+      const uid = r.reporter_id;
+      if (!uid) continue;
+      const existing = seenReporters.get(uid);
+      if (existing) {
+        existing.total += 1;
+      } else {
+        seenReporters.set(uid, {
+          id: uid,
+          name: r.reporter_name || 'Member',
+          email: r.reporter_email || '',
+          total: 1,
+        });
+      }
+    }
+
+    const uniqueReportersCount = Number(k.unique_reporters ?? seenReporters.size);
     $('rep-kpi-open').textContent = fmtNumber(k.open_reports);
     $('rep-kpi-total').textContent = fmtNumber(k.total_reports);
     $('rep-kpi-unique').textContent = fmtNumber(k.unique_reported_users);
-    $('rep-kpi-blocks').textContent = fmtNumber(k.total_blocks);
+    if ($('rep-kpi-reporters-sub')) {
+      $('rep-kpi-reporters-sub').textContent = `${fmtNumber(k.unique_reported_users)} distinct accounts reported`;
+    }
+    if ($('rep-kpi-reporters')) {
+      $('rep-kpi-reporters').textContent = fmtNumber(uniqueReportersCount);
+    }
+    if ($('rep-kpi-blocks-sub')) {
+      $('rep-kpi-blocks-sub').textContent = `${fmtNumber(k.total_blocks)} peer blocks recorded`;
+    }
 
     // Report Reasons Breakdown
     const reasons = asArray(d.report_reasons);
@@ -2752,7 +2792,50 @@
         .join('');
     }
 
-    // Repeat-Offender Watchlist
+    // People Who Have Reported Spotlight
+    const reporters = [...seenReporters.values()]
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 6);
+    const repSpotlightEl = $('reporters-spotlight-list');
+    if (repSpotlightEl) {
+      if (reporters.length === 0) {
+        repSpotlightEl.innerHTML =
+          '<div class="empty-state"><div class="empty-state-title">No community reporters yet</div><div>Members who submit safety reports appear here.</div></div>';
+      } else {
+        repSpotlightEl.innerHTML = reporters
+          .map((rp) => {
+            const canInspect = knownUsers.has(String(rp.id));
+            return `
+            <div class="compact-item">
+              <div style="min-width:0">
+                <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+                  ${
+                    canInspect
+                      ? `<button type="button" class="link-btn" style="padding:0;font-size:13.5px" data-inspect-user="${escapeHtml(
+                          rp.id
+                        )}">${escapeHtml(rp.name)}</button>`
+                      : `<span class="user-name">${escapeHtml(rp.name)}</span>`
+                  }
+                </div>
+                <div class="user-email">${escapeHtml(rp.email || 'No email')}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span class="chip chip-cyan">${fmtNumber(rp.total)} filed</span>
+                ${
+                  canInspect
+                    ? `<button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
+                        rp.id
+                      )}" data-official-msg-name="${escapeHtml(rp.name)}">Msg</button>`
+                    : ''
+                }
+              </div>
+            </div>`;
+          })
+          .join('');
+      }
+    }
+
+    // Reported Users Watchlist
     const seenOffenders = new Map();
     for (const r of asArray(d.reports)) {
       const uid = r.reported_user_id;
@@ -2768,19 +2851,26 @@
     }
     const offenders = [...seenOffenders.values()]
       .sort((a, b) => b.total - a.total)
-      .slice(0, 5);
+      .slice(0, 6);
     const offEl = $('repeat-offenders-list');
     if (offenders.length === 0) {
       offEl.innerHTML =
         '<div class="empty-state"><div class="empty-state-title">Zero flagged accounts</div><div>No members currently have community reports on record.</div></div>';
     } else {
       offEl.innerHTML = offenders
-        .map(
-          (o) => `
+        .map((o) => {
+          const canInspect = knownUsers.has(String(o.id));
+          return `
           <div class="compact-item">
-            <div>
+            <div style="min-width:0">
               <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-                <span class="user-name">${escapeHtml(o.name)}</span>
+                ${
+                  canInspect
+                    ? `<button type="button" class="link-btn" style="padding:0;font-size:13.5px" data-inspect-user="${escapeHtml(
+                        o.id
+                      )}">${escapeHtml(o.name)}</button>`
+                    : `<span class="user-name">${escapeHtml(o.name)}</span>`
+                }
                 ${genderBadgeHtml(o.gender)}
                 ${
                   o.total >= 2
@@ -2790,18 +2880,26 @@
               </div>
               <div class="user-email">${escapeHtml(o.email || 'No email')}</div>
             </div>
-            <span class="chip ${o.total >= 2 ? 'chip-rose' : 'chip-amber'}">${fmtNumber(
-              o.total
-            )} ${o.total === 1 ? 'report' : 'reports'}</span>
-          </div>`
-        )
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="chip ${o.total >= 2 ? 'chip-rose' : 'chip-amber'}">${fmtNumber(
+                o.total
+              )} ${o.total === 1 ? 'report' : 'reports'}</span>
+              ${
+                canInspect
+                  ? `<button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
+                      o.id
+                    )}" data-official-msg-name="${escapeHtml(o.name)}">Msg</button>`
+                  : ''
+              }
+            </div>
+          </div>`;
+        })
         .join('');
     }
 
     // Moderation Queue Cards
     const rows = getFilteredReports();
     const container = $('reports-container');
-    const knownUsers = new Set(asArray(d.users).map((u) => String(u.id)));
 
     if (rows.length === 0) {
       container.innerHTML = `
@@ -2820,6 +2918,7 @@
           r.status === 'open' ? (isRepeat ? 'border-rose' : 'border-amber') : 'border-emerald';
         const idStr = String(r.id);
         const canInspect = r.reported_user_id && knownUsers.has(String(r.reported_user_id));
+        const canInspectReporter = r.reporter_id && knownUsers.has(String(r.reporter_id));
 
         return `
           <article class="triage-card ${borderCls}" data-report-id="${escapeHtml(idStr)}">
@@ -2844,9 +2943,15 @@
                   }${fmtNumber(repTotal)} total ${repTotal === 1 ? 'report' : 'reports'}</span>
                 </div>
                 <div class="muted" style="margin-top:5px">
-                  ${escapeHtml(r.reported_email || 'No email')} · Reported by <strong>${escapeHtml(
-                    r.reporter_name
-                  )}</strong> on ${fmtDateTime(r.created_at)} (${fmtRelative(r.created_at)})
+                  ${escapeHtml(r.reported_email || 'No email')} · Reported by ${
+                    canInspectReporter
+                      ? `<button type="button" class="link-btn" style="padding:0" data-inspect-user="${escapeHtml(
+                          r.reporter_id
+                        )}">${escapeHtml(r.reporter_name)}</button>`
+                      : `<strong>${escapeHtml(r.reporter_name)}</strong>`
+                  }${r.reporter_email ? ` (${escapeHtml(r.reporter_email)})` : ''} on ${fmtDateTime(
+                    r.created_at
+                  )} (${fmtRelative(r.created_at)})
                 </div>
               </div>
               <div>${reportStatusChip(r.status)}</div>
@@ -2863,6 +2968,24 @@
                 data-notes-for="${escapeHtml(idStr)}"
               />
               <div class="action-btns">
+                ${
+                  canInspect
+                    ? `<button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
+                        r.reported_user_id
+                      )}" data-official-msg-name="${escapeHtml(
+                        r.reported_name
+                      )}">Message Flagged</button>`
+                    : ''
+                }
+                ${
+                  canInspectReporter
+                    ? `<button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
+                        r.reporter_id
+                      )}" data-official-msg-name="${escapeHtml(
+                        r.reporter_name
+                      )}">Message Reporter</button>`
+                    : ''
+                }
                 <button type="button" class="btn btn-xs btn-cyan" data-mod-status="reviewed" data-mod-id="${escapeHtml(
                   idStr
                 )}">Mark Reviewed</button>
@@ -3153,8 +3276,8 @@
      ------------------------------------------------------------------------ */
   const BROADCAST_TEMPLATES = {
     update: {
-      title: 'New Penguin Update Available! 🐧',
-      body: 'We just rolled out a smoother, faster Penguin build with refined rate limits and bug fixes. Open Settings → Check for Updates or visit penguin-app.github.io to grab the latest APK!',
+      title: 'New Penguin Update Live! 🐧',
+      body: 'We just rolled out a smoother, faster Penguin build. Simply open Penguin on your phone and it will update automatically!',
     },
     maintenance: {
       title: 'Scheduled Maintenance Notice 🛠️',
@@ -3350,6 +3473,143 @@
       btn.disabled = false;
       lbl.textContent = 'Broadcast Official Alert to Everyone';
       spn.classList.add('hidden');
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     CHANGE ADMIN PASSWORD & DIRECT SINGLE-USER OFFICIAL PENGUIN MESSAGE
+     ------------------------------------------------------------------------ */
+  function openPasswordModal() {
+    if ($('new-admin-password')) $('new-admin-password').value = '';
+    if ($('confirm-admin-password')) $('confirm-admin-password').value = '';
+    const st = $('pwd-modal-status');
+    if (st) {
+      st.classList.add('hidden');
+      st.textContent = '';
+    }
+    $('password-modal')?.classList.remove('hidden');
+  }
+
+  function closePasswordModal() {
+    $('password-modal')?.classList.add('hidden');
+  }
+
+  async function handleChangeAdminPassword(ev) {
+    ev.preventDefault();
+    const st = $('pwd-modal-status');
+    const setStatus = (msg, isErr) => {
+      if (!st) return;
+      st.className = `bcast-status-box ${isErr ? 'bcast-status-err' : 'bcast-status-ok'}`;
+      st.textContent = msg;
+      st.classList.remove('hidden');
+    };
+
+    if (state.isDemo) {
+      setStatus('Demo Preview Mode: sign in to Live EIS to change your admin password.', true);
+      return;
+    }
+
+    const p1 = $('new-admin-password')?.value || '';
+    const p2 = $('confirm-admin-password')?.value || '';
+    if (p1.length < 8) {
+      setStatus('Password must be at least 8 characters long.', true);
+      return;
+    }
+    if (p1 !== p2) {
+      setStatus('Passwords do not match.', true);
+      return;
+    }
+
+    const btn = $('pwd-submit-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) throw error;
+      setStatus('Admin password updated! Use this new password next time you sign in.', false);
+      showToast('Admin password updated');
+      setTimeout(closePasswordModal, 1400);
+    } catch (err) {
+      setStatus(err?.message || 'Failed to update password.', true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function openDirectMsgModal(targetUid, targetName) {
+    if (!targetUid) return;
+    if ($('dmsg-target-uid')) $('dmsg-target-uid').value = targetUid;
+    if ($('dmsg-target-label')) $('dmsg-target-label').textContent = targetName || 'Penguin Member';
+    if ($('dmsg-title')) $('dmsg-title').value = '';
+    if ($('dmsg-body')) $('dmsg-body').value = '';
+    const st = $('dmsg-status');
+    if (st) {
+      st.classList.add('hidden');
+      st.textContent = '';
+    }
+    $('direct-msg-modal')?.classList.remove('hidden');
+  }
+
+  function closeDirectMsgModal() {
+    $('direct-msg-modal')?.classList.add('hidden');
+  }
+
+  async function handleSendDirectOfficialMsg(ev) {
+    ev.preventDefault();
+    const st = $('dmsg-status');
+    const setStatus = (msg, isErr) => {
+      if (!st) return;
+      st.className = `bcast-status-box ${isErr ? 'bcast-status-err' : 'bcast-status-ok'}`;
+      st.textContent = msg;
+      st.classList.remove('hidden');
+    };
+
+    if (state.isDemo) {
+      setStatus('Demo Preview Mode: sign in to Live EIS to message members.', true);
+      return;
+    }
+
+    const targetUid = ($('dmsg-target-uid')?.value || '').trim();
+    const targetName = $('dmsg-target-label')?.textContent || 'Member';
+    const title = ($('dmsg-title')?.value || '').trim();
+    const body = ($('dmsg-body')?.value || '').trim();
+    const sendPush = Boolean($('dmsg-send-push')?.checked);
+
+    if (!targetUid || !title || !body) {
+      setStatus('Title and message are required.', true);
+      return;
+    }
+
+    const btn = $('dmsg-submit-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await sb.rpc('eis_send_official_message_to_user', {
+        p_target_uid: targetUid,
+        p_title: title,
+        p_body: body,
+      });
+      if (error) throw error;
+
+      if (sendPush) {
+        await sb.functions
+          .invoke('send-push', {
+            body: {
+              type: 'official_broadcast',
+              toUid: targetUid,
+              title,
+              body,
+              data: { isOfficial: 'true', fromName: 'Penguin' },
+            },
+          })
+          .catch(() => {});
+      }
+
+      setStatus(`Official Penguin message delivered to ${targetName}!`, false);
+      showToast(`Official message sent to ${targetName}`);
+      setTimeout(closeDirectMsgModal, 1100);
+    } catch (err) {
+      setStatus(err?.message || 'Failed to send official message.', true);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -3656,6 +3916,14 @@
       const inspectEl = e.target.closest('[data-inspect-user]');
       if (inspectEl) {
         openUserDrawer(inspectEl.dataset.inspectUser);
+        return;
+      }
+      const officialMsgEl = e.target.closest('[data-official-msg-uid]');
+      if (officialMsgEl) {
+        openDirectMsgModal(
+          officialMsgEl.dataset.officialMsgUid,
+          officialMsgEl.dataset.officialMsgName
+        );
       }
     });
 
@@ -3775,11 +4043,28 @@
       bcastForm.addEventListener('submit', handleSendBroadcast);
     }
 
-    // User drawer close
+    // User drawer & modals close
     $('close-drawer').addEventListener('click', closeUserDrawer);
     $('drawer-backdrop').addEventListener('click', closeUserDrawer);
+    $('btn-open-password-modal')?.addEventListener('click', openPasswordModal);
+    $('close-password-modal')?.addEventListener('click', closePasswordModal);
+    $('password-modal')?.addEventListener('click', (e) => {
+      if (e.target === $('password-modal')) closePasswordModal();
+    });
+    $('change-password-form')?.addEventListener('submit', handleChangeAdminPassword);
+
+    $('close-direct-msg-modal')?.addEventListener('click', closeDirectMsgModal);
+    $('direct-msg-modal')?.addEventListener('click', (e) => {
+      if (e.target === $('direct-msg-modal')) closeDirectMsgModal();
+    });
+    $('direct-msg-form')?.addEventListener('submit', handleSendDirectOfficialMsg);
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeUserDrawer();
+      if (e.key === 'Escape') {
+        closeUserDrawer();
+        closePasswordModal();
+        closeDirectMsgModal();
+      }
     });
   }
 
