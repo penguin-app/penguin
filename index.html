@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Penguin — Make Real Friends. Conversation Before Identity.</title>
-  <meta name="description" content="Penguin is the Android app where new friendships start naturally without clout or pressure. Talk or hop on live voice behind a Penguin persona, and unlock real profiles when you both click." />
+  <title>Penguin — Find Your Vibe. Be Friends Together.</title>
+  <meta name="description" content="Penguin is a social Android app for finding your vibe and making real friends. Jump into anonymous chat or live voice, and unlock profiles together when you both tap Add Friend." />
   <meta name="theme-color" content="#07070C" />
   <link rel="canonical" href="https://penguin-app.github.io/" />
   <meta property="og:url" content="https://penguin-app.github.io/" />
@@ -19,8 +19,8 @@
     })();
   </script>
 
-  <meta property="og:title" content="Penguin — Make Real Friends." />
-  <meta property="og:description" content="Where real friendships start without profiles, clout, or pressure. Talk first behind a Penguin persona and reveal only when you both click." />
+  <meta property="og:title" content="Penguin — Find Your Vibe. Be Friends Together." />
+  <meta property="og:description" content="Talk or hop on live voice behind an anonymous alias, see if you click, and unlock real profiles only when you both choose to be friends." />
   <meta property="og:image" content="assets/penguin-logo.png" />
   <meta property="og:type" content="website" />
 
@@ -33,35 +33,31 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Top Viewport Scroll Progress Hairline -->
   <div class="scroll-hairline" id="scrollHairline" aria-hidden="true"></div>
 
-  <!-- Subtle Architectural Grid & Film Grain -->
-  <div class="editorial-rails" aria-hidden="true">
-    <span></span>
-    <span></span>
-  </div>
-  <div class="grain-overlay" aria-hidden="true"></div>
-
-  <!-- ==================== MINIMAL FLOATING TOP BAR ==================== -->
+  <!-- ==================== FLOATING TOP NAVIGATION ==================== -->
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <a href="#top" class="brand" aria-label="Penguin home">
+      <a href="./" class="brand" aria-label="Penguin home">
         <span class="brand-emblem">
-          <img src="assets/penguin-logo.png" alt="Penguin logo" width="32" height="32" />
+          <img src="assets/penguin-logo.png" alt="Penguin logo" width="34" height="34" />
         </span>
         <span class="brand-name">Penguin</span>
       </a>
 
       <nav class="topbar-nav" aria-label="Primary">
-        <a href="#purpose" class="topbar-link" data-nav="purpose">Purpose</a>
-        <a href="#experience" class="topbar-link" data-nav="experience">Experience</a>
-        <a href="#faq" class="topbar-link" data-nav="faq">FAQ</a>
+        <a href="./" class="topbar-link is-active" aria-current="page">Overview</a>
+        <a href="how-it-works/" class="topbar-link">How It Works</a>
+        <a href="for-you/" class="topbar-link">Who It&rsquo;s For</a>
+        <a href="for-you/#faq" class="topbar-link">FAQ</a>
       </nav>
 
       <div class="topbar-actions">
-        <a href="#download" class="btn btn-pill btn-violet magnetic">
-          <span>Get Alpha</span>
+        <a
+          href="https://yeydspjcnjvpxivgodmy.supabase.co/functions/v1/download-apk"
+          class="btn btn-pill btn-primary js-apk-download"
+        >
+          <span>Get App</span>
         </a>
         <button
           class="menu-toggle"
@@ -78,532 +74,505 @@
     </div>
 
     <div class="mobile-drawer" id="mobileDrawer" hidden>
-      <a href="#purpose" class="mobile-nav-link">Purpose</a>
-      <a href="#experience" class="mobile-nav-link">Experience</a>
-      <a href="#faq" class="mobile-nav-link">FAQ</a>
-      <a href="#download" class="mobile-nav-cta">Get Android Alpha</a>
+      <a href="./" class="mobile-nav-link is-active">Overview</a>
+      <a href="how-it-works/" class="mobile-nav-link">How It Works</a>
+      <a href="for-you/" class="mobile-nav-link">Who It&rsquo;s For</a>
+      <a href="for-you/#faq" class="mobile-nav-link">FAQ</a>
+      <a
+        href="https://yeydspjcnjvpxivgodmy.supabase.co/functions/v1/download-apk"
+        class="mobile-nav-cta js-apk-download"
+      >
+        Download Android APK
+      </a>
     </div>
   </header>
 
   <main id="top">
-    <!-- ==================== HERO SHOWCASE ==================== -->
+    <!-- ==================== HERO WITH LIVE AUTO-PLAYING APP DEMO ==================== -->
     <section class="hero">
-      <div class="container hero-layout">
-        <div class="hero-editorial">
-          <div class="hero-kicker reveal-up" style="--stagger: 0ms">
-            <span class="editorial-stamp">MAKE REAL FRIENDS</span>
-            <a href="#download" class="release-pill" id="heroReleasePill" aria-label="Jump to Android Alpha release">
-              <span class="mono-accent" id="heroReleaseVersion">v0.1.0-alpha</span>
-              <span class="pill-dot" aria-hidden="true">&middot;</span>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badges reveal-up">
+            <span class="tag-pill">FIND YOUR VIBE</span>
+            <a href="#download" class="release-pill" aria-label="Jump to Android download">
+              <span class="mono-accent" id="heroReleaseVersion">v1.0.6-alpha</span>
+              <span>&middot;</span>
               <span>Android 8.0+</span>
-              <span class="pill-dot" aria-hidden="true">&middot;</span>
+              <span>&middot;</span>
               <span id="heroReleaseSize">Direct APK</span>
             </a>
           </div>
 
-          <h1 class="hero-title" data-split-reveal>
-            <span class="line-mask">
-              <span class="line-inner" style="--line-i: 0">Conversation</span>
-            </span>
-            <span class="line-mask">
-              <span class="line-inner" style="--line-i: 1">before <em class="serif-accent">identity.</em></span>
-            </span>
+          <h1 class="hero-title reveal-up" style="--stagger: 60ms">
+            Find your vibe.<br />
+            Be friends <em class="serif-accent">together.</em>
           </h1>
 
-          <p class="hero-lead reveal-up" style="--stagger: 160ms">
-            Penguin is where real friendships start without profiles, clout, or pressure. Talk or hop on live voice behind a Penguin persona &mdash; and only unlock real profiles when you both click.
+          <p class="hero-lead reveal-up" style="--stagger: 120ms">
+            Penguin is a chill social app for meeting real friends through actual conversation. Jump into anonymous chat or a live voice call first &mdash; and unlock real profiles only when you both tap <strong>Add Friend</strong>.
           </p>
 
-          <div class="hero-actions reveal-up" style="--stagger: 240ms">
+          <div class="hero-cta-row reveal-up" style="--stagger: 180ms">
             <a
               href="https://yeydspjcnjvpxivgodmy.supabase.co/functions/v1/download-apk"
-              class="btn btn-primary btn-xl magnetic js-apk-download"
-              data-download-source="hero"
+              class="btn btn-primary btn-lg js-apk-download"
             >
-              <span class="btn-text" data-apk-label="Download Android Alpha">Download Android Alpha</span>
-              <svg class="btn-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <span>Download Android APK</span>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M5 20h14" />
               </svg>
             </a>
 
-            <a href="#purpose" class="btn btn-outline btn-xl magnetic">
-              <span>Why Penguin Exists</span>
+            <a href="how-it-works/" class="btn btn-secondary btn-lg">
+              <span>See How It Works</span>
+              <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
 
-          <p class="hero-declaration reveal-up" style="--stagger: 310ms">
-            <span>Meet new people naturally &mdash; talk first, see who you click with.</span>
-          </p>
-        </div>
-
-        <!-- Sculptural Kinetic Visual Centerpiece -->
-        <div class="hero-visual reveal-up" style="--stagger: 140ms">
-          <div
-            class="sculpture-frame"
-            id="heroSculpture"
-            role="img"
-            aria-label="Layered editorial artwork showing two anonymous Penguin personas connecting over live voice before mutually unlocking real friend profiles"
-          >
-            <span class="reg-tick tick-tl" aria-hidden="true">+</span>
-            <span class="reg-tick tick-tr" aria-hidden="true">+</span>
-            <span class="reg-tick tick-bl" aria-hidden="true">+</span>
-            <span class="reg-tick tick-br" aria-hidden="true">+</span>
-
-            <!-- Architectural Geometric Vector Field -->
-            <svg class="sculpture-svg" viewBox="0 0 460 520" fill="none" aria-hidden="true">
-              <defs>
-                <radialGradient id="heroCoreWash" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.28" />
-                  <stop offset="65%" stop-color="#6D28D9" stop-opacity="0.06" />
-                  <stop offset="100%" stop-color="#07070C" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="conduitLine" x1="60" y1="90" x2="400" y2="430" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.1" />
-                  <stop offset="50%" stop-color="#7C3AED" stop-opacity="0.85" />
-                  <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0.15" />
-                </linearGradient>
-              </defs>
-              <circle cx="230" cy="260" r="205" fill="url(#heroCoreWash)" />
-              <circle cx="230" cy="260" r="168" stroke="rgba(247,246,255,0.08)" stroke-width="1" stroke-dasharray="3 7" />
-              <circle cx="230" cy="260" r="118" stroke="rgba(196,181,253,0.18)" stroke-width="1" />
-              <line x1="230" y1="28" x2="230" y2="492" stroke="rgba(247,246,255,0.06)" stroke-width="1" />
-              <line x1="24" y1="260" x2="436" y2="260" stroke="rgba(247,246,255,0.06)" stroke-width="1" />
-              <path d="M92 132 C 176 132, 184 260, 230 260 C 276 260, 284 388, 368 388" stroke="url(#conduitLine)" stroke-width="1.6" />
-            </svg>
-
-            <div class="sculpture-axis-label axis-top" aria-hidden="true">
-              <span>PERSONA LAYER // ZERO CLOUT</span>
-              <span>01</span>
-            </div>
-
-            <!-- Layer A: Masked Persona Voice Card -->
-            <div class="sculpt-card sculpt-persona-card" data-parallax="-0.045" data-tilt-layer="18">
-              <div class="sculpt-card-head">
-                <div class="sculpt-avatar-badge">
-                  <img src="assets/penguin-logo.png" alt="" width="38" height="38" />
-                </div>
-                <div class="sculpt-meta">
-                  <strong>Emperor Persona</strong>
-                  <span>IDENTITY MASKED &middot; PEER</span>
-                </div>
-                <span class="sculpt-status-tag">LIVE</span>
-              </div>
-              <div class="sculpt-voice-strip">
-                <div class="acoustic-bars" aria-hidden="true">
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
-                <span class="mono-timer">02:14</span>
-              </div>
-            </div>
-
-            <!-- Layer B: Center Mutual Seal -->
-            <div class="sculpt-seal" data-parallax="0.015" data-tilt-layer="28">
-              <div class="seal-rings" aria-hidden="true">
-                <span class="seal-orbit orbit-left"></span>
-                <span class="seal-orbit orbit-right"></span>
-              </div>
-              <div class="seal-core">
-                <span class="seal-code">2-WAY CLICK</span>
-                <strong>Mutual Unlock</strong>
-              </div>
-            </div>
-
-            <!-- Layer C: Real Banter & Friendship Unlock Card -->
-            <div class="sculpt-card sculpt-banter-card" data-parallax="0.05" data-tilt-layer="22">
-              <div class="banter-line banter-peer">
-                &ldquo;Wait, you also score indie short films at 2am?&rdquo;
-              </div>
-              <div class="banter-line banter-self">
-                &ldquo;Every weekend. Unlocking so I can send my latest cut.&rdquo;
-              </div>
-              <div class="banter-unlock-bar">
-                <span class="unlock-glyph" aria-hidden="true">&#10003;</span>
-                <span>BOTH CHOSE FRIENDSHIP &middot; PROFILES REVEALED</span>
-              </div>
-            </div>
-
-            <div class="sculpture-axis-label axis-bottom" aria-hidden="true">
-              <span>GENUINE CONNECTION</span>
-              <span>NO FACES UPFRONT</span>
-            </div>
+          <div class="hero-quick-points reveal-up" style="--stagger: 230ms">
+            <span><i></i>Face-checked real humans</span>
+            <span><i></i>10 chats &amp; 4m live voice daily</span>
+            <span><i></i>Zero follower clout</span>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ==================== KINETIC MANIFESTO MARQUEE ==================== -->
-    <div class="marquee-band" aria-label="Penguin manifesto highlights">
-      <div class="marquee-viewport">
-        <div class="marquee-track" id="marqueeTrack">
-          <div class="marquee-group">
-            <span>MAKE REAL FRIENDS</span>
-            <i aria-hidden="true">&#10022;</i>
-            <span>VOICE BEFORE FACES</span>
-            <i aria-hidden="true">&#10022;</i>
-            <span>MUTUAL REVEAL ONLY</span>
-            <i aria-hidden="true">&#10022;</i>
-            <span>ZERO PUBLIC CLOUT</span>
-            <i aria-hidden="true">&#10022;</i>
-            <span>CONVERSATION OVER CURATION</span>
-            <i aria-hidden="true">&#10022;</i>
-          </div>
-          <div class="marquee-group" aria-hidden="true">
-            <span>MAKE REAL FRIENDS</span>
-            <i>&#10022;</i>
-            <span>VOICE BEFORE FACES</span>
-            <i>&#10022;</i>
-            <span>MUTUAL REVEAL ONLY</span>
-            <i>&#10022;</i>
-            <span>ZERO PUBLIC CLOUT</span>
-            <i>&#10022;</i>
-            <span>CONVERSATION OVER CURATION</span>
-            <i>&#10022;</i>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== EDITORIAL PURPOSE SECTION ==================== -->
-    <section class="purpose-section section-pad" id="purpose">
-      <div class="container purpose-grid">
-        <aside class="purpose-rail">
-          <div class="purpose-sticky">
-            <span class="section-index">01 // PURPOSE</span>
-            <h2 class="section-heading" data-split-reveal>
-              <span class="line-mask"><span class="line-inner" style="--line-i: 0">Built against</span></span>
-              <span class="line-mask"><span class="line-inner" style="--line-i: 1">the <em class="serif-accent">performance.</em></span></span>
-            </h2>
-
-            <!-- Signature Electric-Violet Editorial Stamp echoing penguin-logo.png -->
-            <div class="violet-stamp reveal-up">
-              <div class="violet-stamp-top">
-                <img src="assets/penguin-logo.png" alt="Penguin mark" width="44" height="44" />
-                <span>MANIFESTO NOTE</span>
+        <!-- LIVE NEONWATTY 4-ACT INTERACTIVE PHONE STAGE -->
+        <div class="phone-showcase reveal-up" style="--stagger: 100ms">
+          <div class="phone-shell">
+            <div
+              class="phone-screen is-scene-0"
+              id="heroPhoneStage"
+              role="region"
+              aria-label="Live interactive walkthrough of the Penguin Android app"
+            >
+              <!-- Android Status Bar -->
+              <div class="phone-statusbar" aria-hidden="true">
+                <span>9:41</span>
+                <span class="phone-camera-dot"></span>
+                <span class="phone-status-icons">
+                  <svg viewBox="0 0 16 12" width="13" height="10" fill="currentColor"><path d="M1 9h2v3H1zm4-3h2v6H5zm4-3h2v9H9zm4-3h2v12h-2z"/></svg>
+                  <svg viewBox="0 0 20 12" width="16" height="10" fill="currentColor"><rect x="1" y="2" width="15" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="4" width="11" height="4" rx="1"/><rect x="17" y="4.5" width="2" height="3" rx="0.8"/></svg>
+                </span>
               </div>
-              <p class="violet-stamp-title">Made for meeting real friends.</p>
-              <p class="violet-stamp-sub">
-                No endless swiping or profile shopping. Just a relaxed space where honest conversation comes first.
-              </p>
-            </div>
-          </div>
-        </aside>
 
-        <div class="purpose-editorial">
-          <p class="manifesto-lead reveal-up">
-            Every social platform turned meeting people into a silent audition &mdash; judging strangers in half a second before hearing a single laugh, opinion, or idea.
-          </p>
-
-          <div class="manifesto-columns reveal-up" style="--stagger: 100ms">
-            <p>
-              When connection starts with curated photos, follower ratios, and rehearsed bios, everyone performs and almost nobody talks. Great conversations get lost before they even have a chance to begin.
-            </p>
-            <p>
-              Penguin exists to restore how real friendships actually form. You walk in behind a Penguin persona &mdash; equal, unjudged, and unscripted. You talk live or trade spontaneous banter. If the spark of friendship isn&rsquo;t there, you part ways with your privacy untouched. When you genuinely click, you both choose to reveal who you are.
-            </p>
-          </div>
-
-          <!-- Architectural Contrast Ledger -->
-          <div class="contrast-ledger reveal-up" style="--stagger: 160ms" role="region" aria-label="How Penguin differs from superficial social apps">
-            <div class="ledger-header">
-              <span>THE SUPERFICIAL DEFAULT</span>
-              <span>THE PENGUIN STANDARD</span>
-            </div>
-            <div class="ledger-row">
-              <span class="ledger-old">Judging photos in half a second</span>
-              <span class="ledger-new">Voice, humor, and real energy lead first</span>
-            </div>
-            <div class="ledger-row">
-              <span class="ledger-old">Endless swiping and awkward small talk</span>
-              <span class="ledger-new">Natural, easygoing conversation with new friends</span>
-            </div>
-            <div class="ledger-row">
-              <span class="ledger-old">Public profiles and follower clout</span>
-              <span class="ledger-new">Identities stay locked until mutual agreement</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== FLEX SHOWCASE: 4 VISUAL PILLARS ==================== -->
-    <section class="experience-section section-pad" id="experience">
-      <div class="container">
-        <div class="experience-intro">
-          <div>
-            <span class="section-index">02 // EXPERIENCE</span>
-            <h2 class="section-heading" data-split-reveal>
-              <span class="line-mask"><span class="line-inner" style="--line-i: 0">Four pillars.</span></span>
-              <span class="line-mask"><span class="line-inner" style="--line-i: 1"><em class="serif-accent">Zero</em> clutter.</span></span>
-            </h2>
-          </div>
-          <p class="experience-deck reveal-up">
-            No feeds to doomscroll, no popularity contests, and no gimmicks &mdash; just four deliberate decisions that let genuine friendship breathe.
-          </p>
-        </div>
-
-        <div class="pillars-stack">
-          <!-- Pillar I: Persona First -->
-          <article class="pillar-chapter reveal-up" data-chapter>
-            <div class="pillar-copy">
-              <div class="pillar-meta">
-                <span class="pillar-roman">I</span>
-                <span class="pillar-tag">EQUAL FOOTING</span>
-              </div>
-              <h3 class="pillar-title">Persona <em class="serif-accent">first.</em></h3>
-              <p class="pillar-desc">
-                Meet as a Penguin &mdash; zero photos, follower counts, or judgment upfront. Without an image to protect or clout to prove, conversations skip the small-talk script and get honest immediately.
-              </p>
-              <ul class="pillar-specs" aria-label="Persona First highlights">
-                <li>Anonymous Penguin identity</li>
-                <li>Age-range aligned peers</li>
-                <li>Zero public follower counts</li>
-              </ul>
-            </div>
-
-            <div class="pillar-stage stage-persona" aria-hidden="true">
-              <div class="stage-grid-lines"></div>
-              <div class="persona-composition" data-parallax="-0.025">
-                <div class="redacted-stack">
-                  <div class="redacted-row">
-                    <span class="redacted-key">PHOTO GALLERY</span>
-                    <span class="redacted-bar"></span>
-                    <span class="redacted-state">HIDDEN</span>
+              <!-- ACT 1: QUICK SIGN UP & 3-PHOTO FACE CHECK -->
+              <div class="p-scene p-scene-0">
+                <div class="su-top">
+                  <div class="su-progress">
+                    <span class="su-seg su-seg-1"></span>
+                    <span class="su-seg su-seg-2"></span>
+                    <span class="su-seg su-seg-3"></span>
+                    <span class="su-seg su-seg-4"></span>
+                    <span class="su-seg"></span>
                   </div>
-                  <div class="redacted-row">
-                    <span class="redacted-key">FOLLOWER COUNT</span>
-                    <span class="redacted-bar"></span>
-                    <span class="redacted-state">NONE</span>
-                  </div>
-                  <div class="redacted-row">
-                    <span class="redacted-key">PUBLIC FEED</span>
-                    <span class="redacted-bar"></span>
-                    <span class="redacted-state">ZERO</span>
+                  <div class="su-heading">
+                    <h4>Create your Penguin</h4>
+                    <p>Stays private until you both tap Add Friend</p>
                   </div>
                 </div>
 
-                <div class="persona-emblem-card">
-                  <div class="emblem-penguin">
-                    <img src="assets/penguin-logo.png" alt="" width="52" height="52" />
+                <div class="su-form">
+                  <div class="su-field is-focused">
+                    <span class="su-label">First Name</span>
+                    <div class="su-val">
+                      <span><span id="heroTypedName"></span><span class="typing-caret"></span></span>
+                    </div>
                   </div>
-                  <div class="emblem-copy">
-                    <span>ACTIVE PERSONA</span>
-                    <strong>Ad&eacute;lie Penguin</strong>
+
+                  <div class="su-field su-dob-field">
+                    <span class="su-label">Birthday</span>
+                    <div class="su-val">
+                      <span id="heroDobValue" class="su-placeholder">Select birthday</span>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                    </div>
+                    <div class="su-age-pill">&#127881; You are 22 years old</div>
+                    <span class="tap-ripple tap-dob"></span>
                   </div>
-                  <span class="emblem-badge">UNJUDGED</span>
+
+                  <div class="su-photos-card">
+                    <div class="su-photos-head">
+                      <span>First 3 photos of you</span>
+                      <em>Face check</em>
+                    </div>
+                    <div class="su-photo-grid">
+                      <div class="su-photo-slot slot-1">
+                        <span class="su-slot-plus">+</span>
+                        <div class="su-portrait su-portrait-1">
+                          <svg class="su-avatar-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="24" r="11" fill="#DDD6FE"/><path d="M14 56c2-11 10-17 18-17s16 6 18 17" fill="#C4B5FD"/></svg>
+                          <span class="face-badge">&#10003; Face</span>
+                        </div>
+                      </div>
+                      <div class="su-photo-slot slot-2">
+                        <span class="su-slot-plus">+</span>
+                        <div class="su-portrait su-portrait-2">
+                          <svg class="su-avatar-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="24" r="11" fill="#EDE9FE"/><path d="M14 56c2-11 10-17 18-17s16 6 18 17" fill="#A78BFA"/></svg>
+                          <span class="face-badge">&#10003; Face</span>
+                        </div>
+                      </div>
+                      <div class="su-photo-slot slot-3">
+                        <span class="su-slot-plus">+</span>
+                        <div class="su-portrait su-portrait-3">
+                          <svg class="su-avatar-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="24" r="11" fill="#F5F3FF"/><path d="M14 56c2-11 10-17 18-17s16 6 18 17" fill="#C4B5FD"/></svg>
+                          <span class="face-badge">&#10003; Face</span>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="su-privacy-note">Real people only &middot; locked during anonymous chats</p>
+                  </div>
+
+                  <div class="su-continue-btn">
+                    <span>Finish Setup</span>
+                    <span class="tap-ripple tap-su-next"></span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </article>
 
-          <!-- Pillar II: Live Voice & Instant Chat -->
-          <article class="pillar-chapter pillar-reverse reveal-up" data-chapter>
-            <div class="pillar-copy">
-              <div class="pillar-meta">
-                <span class="pillar-roman">II</span>
-                <span class="pillar-tag">SPONTANEOUS BANTER</span>
-              </div>
-              <h3 class="pillar-title">Live voice &amp; <em class="serif-accent">instant chat.</em></h3>
-              <p class="pillar-desc">
-                Nothing tells you if you click with someone faster than a real voice and quick wit. Hop onto spontaneous real-time voice calls with 4 free daily minutes, or trade instant messages, replies, and voice notes built for effortless banter.
-              </p>
-              <ul class="pillar-specs" aria-label="Live Voice and Instant Chat highlights">
-                <li>4 free daily live voice minutes</li>
-                <li>Instant text, replies &amp; voice notes</li>
-                <li>Clear, low-latency audio</li>
-              </ul>
-            </div>
+              <!-- ACT 2: ONE-TAP PENGUIN SEARCH RADAR -->
+              <div class="p-scene p-scene-1">
+                <div class="sr-top-row">
+                  <div class="sr-mode-pill">
+                    <span class="sr-mode-opt is-selected">Chat</span>
+                    <span class="sr-mode-opt">Voice</span>
+                  </div>
+                  <span class="sr-quota-pill">10 / 10 chats left today</span>
+                </div>
 
-            <div class="pillar-stage stage-voice" aria-hidden="true">
-              <div class="stage-grid-lines"></div>
-              <div class="voice-composition" data-parallax="0.025">
-                <div class="voice-console">
-                  <div class="console-top">
-                    <span class="console-channel">VOICE CHANNEL // ANONYMOUS</span>
-                    <span class="console-quota">04:00 DAILY FREE</span>
-                  </div>
-                  <div class="harmonic-field">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                    <i></i><i></i><i></i><i></i>
-                  </div>
-                  <div class="console-bottom">
-                    <span>Gentoo &harr; Emperor</span>
-                    <span class="console-live">REAL-TIME AUDIO</span>
+                <div class="sr-radar-wrap">
+                  <span class="radar-ring ring-1"></span>
+                  <span class="radar-ring ring-2"></span>
+                  <span class="radar-ring ring-3"></span>
+                  <div class="sr-penguin-btn">
+                    <img src="assets/penguin-logo.png" alt="Tap Penguin to search" width="110" height="110" />
+                    <span class="tap-ripple tap-penguin"></span>
                   </div>
                 </div>
 
-                <div class="banter-strip">
-                  <span class="banter-chip">&ldquo;Okay that hot take on 90s cinema is wild&rdquo;</span>
-                  <span class="banter-chip banter-chip-violet">Voice note &middot; 0:16</span>
+                <div class="sr-status-copy">
+                  <strong id="heroSearchTitle">Tap Penguin to meet someone</strong>
+                  <span id="heroSearchSub">Equal footing &middot; no profiles judged upfront</span>
+                </div>
+
+                <div class="sr-match-toast">
+                  <div class="sr-match-avatar">
+                    <img src="assets/penguin-logo.png" alt="" width="36" height="36" />
+                  </div>
+                  <div class="sr-match-meta">
+                    <strong>Connected with Aidan</strong>
+                    <span>Anonymous chat ready &middot; say hi!</span>
+                  </div>
+                </div>
+
+                <div class="p-bottom-nav" aria-hidden="true">
+                  <div class="p-nav-item is-active">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span>Search</span>
+                  </div>
+                  <div class="p-nav-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Chats</span>
+                  </div>
+                  <div class="p-nav-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                    <span>Friends</span>
+                  </div>
+                  <div class="p-nav-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c2-4 5-6 8-6s6 2 8 6"/></svg>
+                    <span>Profile</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </article>
 
-          <!-- Pillar III: Mutual Reveal -->
-          <article class="pillar-chapter reveal-up" data-chapter>
-            <div class="pillar-copy">
-              <div class="pillar-meta">
-                <span class="pillar-roman">III</span>
-                <span class="pillar-tag">EARNED IDENTITY</span>
-              </div>
-              <h3 class="pillar-title">Mutual <em class="serif-accent">reveal.</em></h3>
-              <p class="pillar-desc">
-                Real profiles stay locked until conversation proves itself &mdash; and unlock only when both sides choose friendship. No one-sided exposure, no strangers browsing your photos, and zero awkwardness.
-              </p>
-              <ul class="pillar-specs" aria-label="Mutual Reveal highlights">
-                <li>Strict two-way consent</li>
-                <li>Earned through real conversation</li>
-                <li>Keep talking as real friends anytime</li>
-              </ul>
-            </div>
+              <!-- ACT 3: SELF-TYPING ANONYMOUS BANTER & 15-MESSAGE CHOICE -->
+              <div class="p-scene p-scene-2">
+                <div class="ch-header">
+                  <span class="ch-back">&lsaquo;</span>
+                  <div class="ch-avatar">
+                    <img src="assets/penguin-logo.png" alt="" width="34" height="34" />
+                  </div>
+                  <div class="ch-title-wrap">
+                    <strong>Aidan</strong>
+                    <span>Anonymous &middot; reversed alias</span>
+                  </div>
+                  <span class="ch-counter-pill" id="heroAnonCounter">13 / 15</span>
+                </div>
 
-            <div class="pillar-stage stage-reveal" aria-hidden="true">
-              <div class="stage-grid-lines"></div>
-              <div class="reveal-composition" data-parallax="-0.025">
-                <div class="dual-key-track">
-                  <div class="key-node key-left">
-                    <span class="key-label">YOU</span>
-                    <strong>Choose Friend</strong>
-                    <span class="key-check">CONFIRMED</span>
+                <div class="ch-thread">
+                  <div class="ch-bubble is-peer">
+                    be honest &mdash; night owl or 6am runner?
+                    <span class="ch-time">11:42 PM</span>
                   </div>
 
-                  <div class="key-junction">
-                    <svg viewBox="0 0 84 84" width="76" height="76" fill="none">
-                      <circle cx="42" cy="42" r="36" stroke="rgba(196,181,253,0.28)" stroke-width="1.2" />
-                      <circle cx="42" cy="42" r="24" fill="#7C3AED" fill-opacity="0.22" stroke="#7C3AED" stroke-width="1.5" />
-                      <path d="M32 42.5L39 49.5L53 35.5" stroke="#F7F6FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                  <div class="ch-bubble is-self ch-step-msg msg-s2-1">
+                    100% night owl, best talks happen after 11
+                    <span class="ch-time">11:42 PM</span>
+                  </div>
+
+                  <div class="ch-bubble is-peer ch-typing-bubble">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                  </div>
+
+                  <div class="ch-bubble is-peer ch-step-msg msg-s2-2">
+                    facts haha late night playlists hit different
+                    <span class="ch-time">11:43 PM</span>
+                  </div>
+                </div>
+
+                <div class="ch-composer">
+                  <span class="ch-emoji-btn">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+                  </span>
+                  <div class="ch-input-box">
+                    <span id="heroAnonInput" class="ch-input-placeholder">Message&hellip;</span>
+                  </div>
+                  <span class="ch-send-btn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    <span class="tap-ripple tap-send"></span>
+                  </span>
+                </div>
+
+                <!-- 15 Messages Mutual Choice Sheet -->
+                <div class="anon-reveal-sheet">
+                  <div class="sheet-badge-circle">&#127881;</div>
+                  <h5 id="heroSheetTitle">15 Messages Reached!</h5>
+                  <p>Tap Add Friend to unlock real profiles and stay connected, or Exit Chat to clear this session.</p>
+                  <div class="sheet-actions">
+                    <span class="sheet-btn-exit">Exit Chat</span>
+                    <span class="sheet-btn-add">
+                      Add Friend
+                      <span class="tap-ripple tap-add-friend"></span>
+                    </span>
+                  </div>
+                  <div class="sheet-mutual-pill">&#10003; Aidan also tapped Add Friend &middot; Profiles unlocked!</div>
+                </div>
+              </div>
+
+              <!-- ACT 4: UNLOCKED REAL FRIENDS CHAT -->
+              <div class="p-scene p-scene-3">
+                <div class="ch-header">
+                  <span class="ch-back">&lsaquo;</span>
+                  <div class="fr-avatar-wrap">
+                    <svg class="faint-limit-ring" viewBox="0 0 38 38" aria-hidden="true">
+                      <circle cx="19" cy="19" r="17" />
                     </svg>
+                    <div class="ch-avatar" style="background: linear-gradient(150deg, #4c1d95, #1e1b4b);">
+                      <svg viewBox="0 0 40 40" width="30" height="30" fill="none"><circle cx="20" cy="15" r="7" fill="#EDE9FE"/><path d="M8 35c1.5-7 6.5-11 12-11s10.5 4 12 11" fill="#C4B5FD"/></svg>
+                    </div>
+                  </div>
+                  <div class="ch-title-wrap">
+                    <strong>Nadia</strong>
+                    <span class="is-online" id="heroFriendStatus">online</span>
+                  </div>
+                  <div class="ch-header-icons" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+                  </div>
+                </div>
+
+                <div class="ch-thread">
+                  <div class="now-friends-card">
+                    <strong>&#127881; You are now friends</strong>
+                    <span>Aidan was Nadia&rsquo;s reversed alias &middot; say hey!</span>
                   </div>
 
-                  <div class="key-node key-right">
-                    <span class="key-label">PEER</span>
-                    <strong>Choose Friend</strong>
-                    <span class="key-check">CONFIRMED</span>
+                  <div class="ch-bubble is-peer ch-voice-bubble ch-step-msg msg-s3-1">
+                    <span class="vn-play">&#9654;</span>
+                    <div class="vn-bars">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                    <span class="vn-dur">0:11</span>
                   </div>
-                </div>
-                <div class="reveal-caption">
-                  <span>BOTH SIDES AGREED &mdash; REAL PROFILES UNLOCKED</span>
-                </div>
-              </div>
-            </div>
-          </article>
 
-          <!-- Pillar IV: Protected Space -->
-          <article class="pillar-chapter pillar-reverse reveal-up" data-chapter>
-            <div class="pillar-copy">
-              <div class="pillar-meta">
-                <span class="pillar-roman">IV</span>
-                <span class="pillar-tag">BOUNDARIES BUILT IN</span>
+                  <div class="ch-bubble is-peer ch-step-msg msg-s3-2">
+                    ayyy glad we both tapped add! &#128075;
+                    <span class="ch-time">11:44 PM</span>
+                  </div>
+
+                  <div class="ch-bubble is-self ch-step-msg msg-s3-3">
+                    same!! drop that late-night playlist
+                    <span class="ch-time">11:44 PM</span>
+                  </div>
+                </div>
+
+                <div class="ch-composer">
+                  <span class="ch-emoji-btn">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+                  </span>
+                  <div class="ch-input-box">
+                    <span id="heroFriendInput" class="ch-input-placeholder">Message Nadia&hellip;</span>
+                  </div>
+                  <span class="ch-cam-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </span>
+                  <span class="ch-send-btn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    <span class="tap-ripple tap-friend-send"></span>
+                  </span>
+                </div>
               </div>
-              <h3 class="pillar-title">Protected <em class="serif-accent">space.</em></h3>
-              <p class="pillar-desc">
-                Real openness needs real boundaries. Other people&rsquo;s profiles and photos are shielded against screenshots, incognito presence controls keep your status in your hands, and zero-tolerance block &amp; report cuts off bad actors on the spot.
-              </p>
-              <ul class="pillar-specs" aria-label="Protected Space highlights">
-                <li>Screenshot-protected profiles</li>
-                <li>Incognito online &amp; read controls</li>
-                <li>Instant block &amp; report enforcement</li>
-              </ul>
+
+              <div class="phone-homebar" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Clickable Scene Switcher + Play/Pause -->
+          <div class="scene-controls" id="heroSceneControls">
+            <div class="scene-tabs" role="tablist" aria-label="Phone demo chapters">
+              <button type="button" class="scene-tab is-active" role="tab" aria-selected="true" data-scene="0">
+                1. Sign up
+                <span class="scene-tab-bar"></span>
+              </button>
+              <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="1">
+                2. Search
+                <span class="scene-tab-bar"></span>
+              </button>
+              <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="2">
+                3. Talk &amp; add
+                <span class="scene-tab-bar"></span>
+              </button>
+              <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="3">
+                4. Friends
+                <span class="scene-tab-bar"></span>
+              </button>
             </div>
 
-            <div class="pillar-stage stage-protected" aria-hidden="true">
-              <div class="stage-grid-lines"></div>
-              <div class="shield-composition" data-parallax="0.025">
-                <div class="guard-rail">
-                  <div class="guard-info">
-                    <span class="guard-code">01 / VISUAL PRIVACY</span>
-                    <strong>Screenshot-Protected Profiles</strong>
-                  </div>
-                  <span class="guard-pill guard-locked">SHIELDED</span>
-                </div>
-                <div class="guard-rail">
-                  <div class="guard-info">
-                    <span class="guard-code">02 / PRESENCE</span>
-                    <strong>Incognito &amp; Read Controls</strong>
-                  </div>
-                  <span class="guard-pill guard-active">YOUR CALL</span>
-                </div>
-                <div class="guard-rail">
-                  <div class="guard-info">
-                    <span class="guard-code">03 / SAFETY</span>
-                    <strong>Zero-Tolerance Block &amp; Report</strong>
-                  </div>
-                  <span class="guard-pill guard-locked">ENFORCED</span>
-                </div>
-              </div>
-            </div>
-          </article>
+            <button type="button" class="scene-play-btn" id="heroPlayToggle" aria-label="Pause phone walkthrough">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SIGNATURE NUMBERS BAND ==================== -->
-    <section class="numbers-band" aria-label="Penguin design philosophy by the numbers">
-      <div class="container numbers-grid">
-        <div class="number-cell reveal-up" style="--stagger: 0ms">
-          <div class="oversized-num">
-            <span data-count="0">0</span>
-          </div>
-          <h3 class="number-title">Profiles judged upfront</h3>
-          <p class="number-desc">Every meeting begins behind a Penguin persona on equal ground.</p>
-        </div>
-
-        <div class="number-cell reveal-up" style="--stagger: 80ms">
-          <div class="oversized-num">
-            <span data-count="4">4</span><em class="num-unit">min</em>
-          </div>
-          <h3 class="number-title">Free daily live voice</h3>
-          <p class="number-desc">Spontaneous real-time anonymous voice calls refreshed every day.</p>
-        </div>
-
-        <div class="number-cell reveal-up" style="--stagger: 160ms">
-          <div class="oversized-num">
-            <span>2</span><span class="num-dash">-</span><em class="num-unit">way</em>
-          </div>
-          <h3 class="number-title">Mutual friend unlock</h3>
-          <p class="number-desc">Real identities open only when both people choose friendship.</p>
-        </div>
-
-        <div class="number-cell reveal-up" style="--stagger: 240ms">
-          <div class="oversized-num">
-            <span data-count="100">100</span><em class="num-unit">%</em>
-          </div>
-          <h3 class="number-title">Real people, real talk</h3>
-          <p class="number-desc">Built around genuine conversations and making friends naturally.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== ANDROID ALPHA DOWNLOAD HUB ==================== -->
-    <section class="download-section section-pad" id="download">
+    <!-- ==================== 3 INTERACTIVE CORE MECHANICS ==================== -->
+    <section class="section-pad-tight">
       <div class="container">
-        <div class="download-monolith reveal-up">
-          <div class="download-content">
-            <span class="section-index">03 // ANDROID ALPHA</span>
-            <h2 class="download-heading" data-split-reveal>
-              <span class="line-mask"><span class="line-inner" style="--line-i: 0">Meet people</span></span>
-              <span class="line-mask"><span class="line-inner" style="--line-i: 1">worth <em class="serif-accent">knowing.</em></span></span>
-            </h2>
-            <p class="download-lead">
-              Penguin is live in Android Alpha. Grab the official build directly for your phone and experience friendship without the performance.
+        <div class="section-header reveal-up">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-dot"></span>THE VIBE</span>
+            <h2 class="section-heading">Easygoing talk. <em class="serif-accent">Real</em> friends.</h2>
+          </div>
+          <p class="section-lead">
+            No feeds to scroll, no follower counts to flex, and no awkward profile browsing. Just jump in and talk like normal people.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Chat or Voice -->
+          <article class="bento-card reveal-up" style="--stagger: 0ms">
+            <div class="bento-visual">
+              <div class="mini-mode-demo">
+                <div class="mini-toggle" role="group" aria-label="Preview daily chat and voice modes">
+                  <button type="button" class="is-active" data-mini-mode="chat">Chat</button>
+                  <button type="button" data-mini-mode="voice">Voice</button>
+                </div>
+                <span class="mini-quota-readout" id="miniQuotaReadout">
+                  10 / 10 anonymous chats left today &middot; 15-msg reveal
+                </span>
+              </div>
+            </div>
+            <h3>Text or live voice &mdash; your call</h3>
+            <p>
+              Tap the Penguin to start one of 10 daily anonymous chats, or switch to Voice for 4 free daily minutes of live conversation behind a reversed-name alias.
+            </p>
+          </article>
+
+          <!-- Card 2: Mutual Add or Clean Exit -->
+          <article class="bento-card reveal-up" style="--stagger: 80ms">
+            <div class="bento-visual">
+              <div class="mini-mutual-row">
+                <span class="mini-person-chip">You &middot; Add Friend</span>
+                <span class="mini-bridge-check">&#10003;</span>
+                <span class="mini-person-chip">Peer &middot; Add Friend</span>
+              </div>
+            </div>
+            <h3>Add friends together &mdash; or vanish clean</h3>
+            <p>
+              Hit 15 messages (or 2 minutes on voice) and decide together. Both tap <strong>Add Friend</strong> to unlock profiles, or tap <strong>Exit</strong> and the anonymous chat is wiped for good.
+            </p>
+          </article>
+
+          <!-- Card 3: Protected & Clout-Free -->
+          <article class="bento-card reveal-up" style="--stagger: 160ms">
+            <div class="bento-visual">
+              <div class="mini-shield-list">
+                <div class="mini-shield-row">
+                  <span>First 3 signup photos</span>
+                  <em>FACE CHECKED</em>
+                </div>
+                <div class="mini-shield-row">
+                  <span>Friend profiles &amp; photos</span>
+                  <em>SCREENSHOT SHIELD</em>
+                </div>
+              </div>
+            </div>
+            <h3>Real humans, protected profiles</h3>
+            <p>
+              On-device face verification on your first 3 photos keeps fake accounts out, while screenshot blocking and incognito controls keep your profile safe once unlocked.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MULTI-PAGE EXPLORATION PORTALS ==================== -->
+    <section class="section-pad-tight">
+      <div class="container">
+        <div class="portal-grid">
+          <a href="how-it-works/" class="portal-card reveal-up">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-dot"></span>INTERACTIVE TOUR</span>
+              <h3>See every screen in motion</h3>
+              <p>
+                Explore dedicated live phone demos for real-face signup, Penguin radar search, the live reversed-alias voice call screen, swipe-to-reply glow, and the emoji curtain.
+              </p>
+            </div>
+            <span class="portal-cta">Open How It Works &rarr;</span>
+          </a>
+
+          <a href="for-you/" class="portal-card reveal-up" style="--stagger: 90ms">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-dot"></span>COMMUNITY &amp; RHYTHM</span>
+              <h3>Who Penguin is made for</h3>
+              <p>
+                See why daily 15-message catch-ups, zero follower clout, and screenshot-shielded profiles make it easier for night owls, students, and creatives to click.
+              </p>
+            </div>
+            <span class="portal-cta">Explore Who It&rsquo;s For &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIRECT ANDROID APK DOWNLOAD HUB ==================== -->
+    <section class="section-pad" id="download">
+      <div class="container">
+        <div class="download-box reveal-up">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-dot"></span>ANDROID ALPHA</span>
+            <h2 class="section-heading">Grab Penguin on <em class="serif-accent">Android.</em></h2>
+            <p class="section-lead" style="margin-top: 12px;">
+              Download the official APK straight to your phone &mdash; instant binary download with built-in automatic app updates whenever a new build drops.
             </p>
 
-            <div class="release-specs" id="releaseSpecs" aria-live="polite">
+            <div class="release-specs" aria-live="polite">
               <div class="spec-item">
-                <span class="spec-label">VERSION</span>
-                <strong id="releaseVersion">v0.1.0-alpha</strong>
+                <span>VERSION</span>
+                <strong id="releaseVersion">v1.0.6-alpha</strong>
               </div>
               <div class="spec-item">
-                <span class="spec-label">SIZE</span>
-                <strong id="releaseSize">Android APK</strong>
+                <span>SIZE</span>
+                <strong id="releaseSize">Direct APK</strong>
               </div>
               <div class="spec-item">
-                <span class="spec-label">BUILD DATE</span>
+                <span>RELEASED</span>
                 <strong id="releaseDate">2026 Alpha</strong>
               </div>
               <div class="spec-item">
-                <span class="spec-label">PLATFORM</span>
+                <span>PLATFORM</span>
                 <strong>Android 8.0+</strong>
               </div>
             </div>
@@ -611,157 +580,78 @@
             <div class="download-actions">
               <a
                 href="https://yeydspjcnjvpxivgodmy.supabase.co/functions/v1/download-apk"
-                class="btn btn-primary btn-xl magnetic js-apk-download"
+                class="btn btn-primary btn-lg js-apk-download"
                 id="primaryDownloadBtn"
-                data-download-source="hub"
               >
-                <span class="btn-text" id="primaryDownloadLabel" data-apk-label="Download Alpha APK">Download Alpha APK</span>
-                <svg class="btn-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <span id="primaryDownloadLabel">Download Alpha APK</span>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M5 20h14" />
                 </svg>
               </a>
 
-              <button type="button" class="btn btn-outline btn-xl magnetic" id="openQrBtn">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" class="btn btn-secondary btn-lg" id="openQrBtn">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="3" width="7" height="7" rx="1" />
                   <rect x="14" y="3" width="7" height="7" rx="1" />
                   <rect x="3" y="14" width="7" height="7" rx="1" />
                   <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
                 </svg>
-                <span>Scan QR on Phone</span>
+                <span>Scan Phone QR</span>
               </button>
             </div>
 
             <p class="install-footnote">
-              Direct Android APK &middot; Android 8.0+ &middot; Auto-updates built in
+              Instant direct download &middot; No GitHub login needed &middot; Auto-updates inside the app
             </p>
-
             <div class="release-notice" id="releaseNotice" role="status" aria-live="polite" hidden></div>
           </div>
 
-          <!-- Architectural Electric-Violet Release Pass -->
-          <aside class="release-pass" aria-label="Penguin Android Alpha pass">
+          <aside class="release-pass" aria-label="Penguin Android release card">
             <div class="pass-top">
               <span>PENGUIN // ANDROID</span>
               <span id="passChannel">PUBLIC ALPHA</span>
             </div>
-
             <div class="pass-artwork">
-              <img src="assets/penguin-logo.png" alt="Penguin iconic emblem" width="180" height="180" />
+              <img src="assets/penguin-logo.png" alt="Penguin emblem" width="112" height="112" />
             </div>
-
             <div class="pass-meta">
               <div class="pass-row">
-                <span>PURPOSE</span>
-                <strong>MAKE REAL FRIENDS</strong>
+                <span>VIBE</span>
+                <strong>FIND REAL FRIENDS</strong>
               </div>
               <div class="pass-row">
-                <span>BUILD TAG</span>
-                <strong id="passVersion">v0.1.0-alpha</strong>
+                <span>BUILD</span>
+                <strong id="passVersion">v1.0.6-alpha</strong>
               </div>
             </div>
-
             <button type="button" class="pass-qr-trigger" id="passQrTrigger">
-              <span>On desktop? Open phone QR code</span>
+              <span>On laptop? Scan QR with phone</span>
               <span aria-hidden="true">&rarr;</span>
             </button>
           </aside>
         </div>
       </div>
     </section>
-
-    <!-- ==================== CONCISE FAQ (4 QUESTIONS MAX) ==================== -->
-    <section class="faq-section section-pad" id="faq">
-      <div class="container faq-layout">
-        <div class="faq-intro">
-          <span class="section-index">04 // FAQ</span>
-          <h2 class="section-heading" data-split-reveal>
-            <span class="line-mask"><span class="line-inner" style="--line-i: 0">Clear</span></span>
-            <span class="line-mask"><span class="line-inner" style="--line-i: 1"><em class="serif-accent">answers.</em></span></span>
-          </h2>
-          <p class="faq-note reveal-up">
-            Still wondering something? Reach us directly at <a href="mailto:penguin4ug@gmail.com">penguin4ug@gmail.com</a>.
-          </p>
-        </div>
-
-        <div class="faq-accordion">
-          <div class="faq-item reveal-up" style="--stagger: 0ms">
-            <button class="faq-question" type="button" aria-expanded="false">
-              <span>What makes Penguin different for making friends?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-            <div class="faq-answer-wrap">
-              <div class="faq-answer">
-                <p>
-                  Most social apps make you judge profiles before anyone says a word. Penguin flips that around &mdash; you jump straight into a real conversation or live voice call first, see if the vibe is there, and unlock real profiles together when you both want to stay friends.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item reveal-up" style="--stagger: 60ms">
-            <button class="faq-question" type="button" aria-expanded="false">
-              <span>Why stay behind a Penguin persona at the start?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-            <div class="faq-answer-wrap">
-              <div class="faq-answer">
-                <p>
-                  Photos and follower counts create instant bias before anyone says a word. Starting as an anonymous Penguin puts humor, curiosity, and voice front and center &mdash; and real profiles unlock only when both people choose friendship.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item reveal-up" style="--stagger: 120ms">
-            <button class="faq-question" type="button" aria-expanded="false">
-              <span>Is live voice and messaging free?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-            <div class="faq-answer-wrap">
-              <div class="faq-answer">
-                <p>
-                  Yes. Instant chat, voice notes, and friend connections are completely free, and every member gets 4 free minutes of live anonymous voice calling refreshed every day.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item reveal-up" style="--stagger: 180ms">
-            <button class="faq-question" type="button" aria-expanded="false">
-              <span>How does the Android Alpha install and stay updated?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-            <div class="faq-answer-wrap">
-              <div class="faq-answer">
-                <p>
-                  Download the direct Android APK on any phone running Android 8.0 or newer. Once installed, Penguin checks and updates automatically whenever a newer release is pushed.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- ==================== CLEAN EDITORIAL FOOTER ==================== -->
+  <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container footer-top">
-      <div class="footer-brand">
-        <a href="#top" class="brand">
+      <div>
+        <a href="./" class="brand">
           <span class="brand-emblem">
             <img src="assets/penguin-logo.png" alt="Penguin logo" width="34" height="34" />
           </span>
           <span class="brand-name">Penguin</span>
         </a>
-        <p class="footer-mission">Made for real friendships.</p>
+        <p class="footer-mission">Find your vibe. Be friends together.</p>
       </div>
 
       <nav class="footer-nav" aria-label="Footer">
-        <a href="#purpose">Purpose</a>
-        <a href="#experience">Experience</a>
-        <a href="#download">Android Alpha</a>
+        <a href="./">Overview</a>
+        <a href="how-it-works/">How It Works</a>
+        <a href="for-you/">Who It&rsquo;s For</a>
+        <a href="for-you/#faq">FAQ</a>
         <button type="button" class="footer-link-btn" id="openPrivacyBtn">Privacy</button>
         <a href="eis/">EIS Dashboard</a>
         <a href="mailto:penguin4ug@gmail.com">penguin4ug@gmail.com</a>
@@ -770,41 +660,25 @@
 
     <div class="container footer-bottom">
       <span>&copy; 2026 Penguin</span>
-      <span>Made for real friendships &middot; Android</span>
+      <span>Social friendship app &middot; Android</span>
     </div>
   </footer>
 
-  <!-- ==================== QR CODE DOWNLOAD MODAL ==================== -->
-  <div
-    class="modal-overlay"
-    id="qrModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="qrModalTitle"
-    hidden
-  >
+  <!-- ==================== QR CODE MODAL ==================== -->
+  <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" hidden>
     <div class="modal-dialog">
-      <button class="modal-close" type="button" data-close-modal aria-label="Close QR code dialog">
-        &times;
-      </button>
+      <button class="modal-close" type="button" data-close-modal aria-label="Close QR code dialog">&times;</button>
       <div class="modal-header">
         <span class="modal-eyebrow">DESKTOP &rarr; ANDROID</span>
         <h3 id="qrModalTitle">Scan on your Android phone</h3>
-        <p>Point your camera here to open the Penguin Android Alpha directly on your device.</p>
+        <p>Point your phone camera here to download the Penguin APK straight to your device.</p>
       </div>
-
       <div class="qr-box">
-        <img
-          id="qrCodeImg"
-          alt="QR code linking to Penguin Android Alpha download"
-          width="208"
-          height="208"
-        />
+        <img id="qrCodeImg" alt="QR code linking to Penguin Android APK download" width="208" height="208" />
         <div class="qr-fallback" id="qrFallback" hidden>
-          <span>Open this page directly on your Android browser to download the APK.</span>
+          <span>Open penguin-app.github.io on your Android browser to download directly.</span>
         </div>
       </div>
-
       <div class="modal-url-bar">
         <code id="qrUrlText"></code>
         <button type="button" class="copy-pill" id="copyQrUrlBtn">Copy</button>
@@ -813,42 +687,32 @@
   </div>
 
   <!-- ==================== PRIVACY SUMMARY MODAL ==================== -->
-  <div
-    class="modal-overlay"
-    id="privacyModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="privacyModalTitle"
-    hidden
-  >
+  <div class="modal-overlay" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" hidden>
     <div class="modal-dialog modal-dialog-wide">
-      <button class="modal-close" type="button" data-close-modal aria-label="Close privacy summary">
-        &times;
-      </button>
+      <button class="modal-close" type="button" data-close-modal aria-label="Close privacy summary">&times;</button>
       <div class="modal-header">
         <span class="modal-eyebrow">PRIVACY SUMMARY</span>
-        <h3 id="privacyModalTitle">Privacy built into the foundation.</h3>
-        <p>Penguin is designed so you only share who you are when you actively choose friendship.</p>
+        <h3 id="privacyModalTitle">Your identity stays yours until you choose friends.</h3>
+        <p>Penguin is built so strangers never browse your profile upfront.</p>
       </div>
-
       <div class="privacy-points">
         <div class="privacy-point">
-          <strong>Anonymous until mutual consent</strong>
-          <p>Every new chat or live voice call starts behind a Penguin persona. Your real profile, name, and photos remain hidden unless both people explicitly choose to unlock friendship.</p>
+          <strong>Anonymous first, mutual reveal only</strong>
+          <p>Every search pairs you under a temporary Penguin or reversed-name alias. Your real photos and profile unlock only when both people tap Add Friend. Anonymous chats that end without adding are wiped.</p>
         </div>
         <div class="privacy-point">
-          <strong>Protected profiles &amp; presence controls</strong>
-          <p>Other members&rsquo; profiles and photos are shielded against screenshots, and incognito settings let you control your online presence and read status at any time.</p>
+          <strong>Screenshot-shielded profiles &amp; incognito controls</strong>
+          <p>Friend profiles and photos are protected against screenshots, and incognito presence settings let you manage online and read visibility.</p>
         </div>
         <div class="privacy-point">
-          <strong>Zero data selling &amp; direct support</strong>
-          <p>Penguin does not sell personal data or run public searchable web profiles. You can block or report bad actors in one tap, or contact <a href="mailto:penguin4ug@gmail.com">penguin4ug@gmail.com</a> anytime for support or data requests.</p>
+          <strong>Zero data selling &amp; fast reporting</strong>
+          <p>We never sell personal data or expose public web profiles. Block or report in one tap inside any chat, or email <a href="mailto:penguin4ug@gmail.com">penguin4ug@gmail.com</a> anytime.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ARCHITECTURAL TOAST ==================== -->
+  <!-- ==================== TOAST ==================== -->
   <div class="site-toast" id="siteToast" role="status" aria-live="polite" hidden>
     <span class="toast-accent" aria-hidden="true"></span>
     <span id="siteToastText"></span>
