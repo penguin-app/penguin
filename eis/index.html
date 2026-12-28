@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="studio">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Penguin EIS — Executive Command Center</title>
-  <meta name="description" content="Penguin Executive Information System: Alpha & Beta launch intelligence, user directory, tester bug triage, release adoption, retention, and live safety telemetry." />
+  <title>Penguin EIS — Executive Studio</title>
+  <meta name="description" content="Penguin Executive Information System: community pulse, member directory, APK release & bug triage, moderation, retention, live backend health, and official broadcasts." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://penguin-app.github.io/eis/" />
   <script>
@@ -25,8 +25,8 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('penguin_eis_theme');
-        if (saved === 'light' || saved === 'dark') {
+        var saved = localStorage.getItem('penguin_eis_glass_mode');
+        if (saved === 'studio' || saved === 'midnight') {
           document.documentElement.setAttribute('data-theme', saved);
         }
       } catch (_) {}
@@ -39,48 +39,36 @@
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <!-- Multi-hue atmospheric aurora backdrop -->
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="ambient-orb orb-violet"></div>
-    <div class="ambient-orb orb-cyan"></div>
-    <div class="ambient-orb orb-emerald"></div>
-  </div>
+  <!-- Warm Architectural Spatial Studio Wallpaper (Zero Neon Orbs) -->
+  <div class="spatial-wallpaper" aria-hidden="true"></div>
 
   <!-- Toast notifications -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
   <!-- ===================================================================== -->
-  <!-- AUTH GATE (Admin Sign-In)                                             -->
+  <!-- AUTH GATE (Spatial Frosted Sign-In Window)                            -->
   <!-- ===================================================================== -->
   <main id="auth-view" class="auth-shell">
-    <section class="auth-card surface-card">
-      <div class="auth-card-accent"></div>
+    <section class="auth-card">
       <div class="auth-top-row">
         <div class="auth-brand">
           <div class="brand-logo-wrap">
             <img src="../assets/penguin-logo.png" alt="Penguin" class="brand-logo" />
           </div>
           <div>
-            <span class="badge-eyebrow">Executive Command Center</span>
+            <span class="badge-eyebrow">Executive Workspace</span>
             <h1 class="auth-title">Penguin EIS</h1>
           </div>
         </div>
-        <button type="button" id="auth-theme-toggle" class="icon-btn" title="Switch color theme" aria-label="Switch color theme">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button type="button" id="auth-theme-toggle" class="icon-btn" title="Switch glass mode" aria-label="Switch glass mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
 
       <p class="auth-subtitle">
-        Sign in with your Penguin administrator account to inspect live Alpha &amp; Beta launch signals, user demographics, tester bug triage, APK adoption, and retention intelligence.
+        Sign in with your Penguin administrator account to review community metrics, tester bug triage, moderation reports, backend health, and official broadcasts.
       </p>
-
-      <div class="auth-feature-pills">
-        <span class="mini-tag tag-violet">Launch Signals</span>
-        <span class="mini-tag tag-emerald">DAU / Stickiness</span>
-        <span class="mini-tag tag-cyan">APK Releases</span>
-        <span class="mini-tag tag-rose">Bug &amp; Trust Triage</span>
-      </div>
 
       <div id="auth-alert" class="auth-alert hidden" role="alert"></div>
 
@@ -105,7 +93,7 @@
               type="password"
               required
               autocomplete="current-password"
-              placeholder="Enter your Penguin admin password"
+              placeholder="Enter your admin password"
             />
             <button type="button" id="toggle-password" class="icon-btn-subtle" aria-label="Show password">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -115,15 +103,15 @@
 
         <div class="auth-inline-actions">
           <button type="button" id="btn-inline-reset" class="link-btn-inline">
-            Send recovery email to this address
+            Send recovery email
           </button>
           <a id="link-reset-page" href="../reset-password/?email=sergiobrey7%40gmail.com" class="link-btn-inline">
-            Have a reset code? →
+            Have a reset code? &rarr;
           </a>
         </div>
 
         <button type="submit" id="login-submit" class="btn btn-primary btn-block">
-          <span class="btn-label">Launch EIS Command Center</span>
+          <span class="btn-label">Sign In to Studio</span>
           <span class="btn-spinner hidden" aria-hidden="true"></span>
         </button>
       </form>
@@ -131,113 +119,114 @@
       <div class="auth-footer">
         <div class="security-pill">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Admin role-verified via Supabase Auth JWT &amp; RLS</span>
+          <span>Role-verified via Supabase Auth JWT &amp; RLS</span>
         </div>
         <div class="auth-links">
-          <a href="../reset-password/">Forgot Password?</a>
-          <a href="https://supabase.com/dashboard/project/yeydspjcnjvpxivgodmy/explorer/notebook/fa2427f4-fd38-4c2f-a600-1244d32853f3" target="_blank" rel="noopener noreferrer">
-            Supabase Notebook ↗
-          </a>
-          <a href="../index.html">← Website</a>
+          <a href="../reset-password/">Reset Password</a>
+          <a href="./?demo=1">Preview Layout</a>
+          <a href="../index.html">&larr; Penguin Website</a>
         </div>
       </div>
     </section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MAIN EIS COMMAND CENTER WORKSPACE                                     -->
+  <!-- SPATIAL TWO-WINDOW WORKSPACE (DETACHED SIDEBAR + FROSTED MAIN STAGE)  -->
   <!-- ===================================================================== -->
   <div id="app-view" class="app-shell hidden">
-    <!-- Mobile drawer overlay -->
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- Sidebar Navigation -->
-    <aside id="sidebar" class="sidebar surface-card">
+    <!-- Left Floating Smoked-Glass Sidebar -->
+    <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
         <div class="brand-compact">
           <div class="brand-logo-sm-wrap">
             <img src="../assets/penguin-logo.png" alt="Penguin" class="brand-logo-sm" />
           </div>
           <div>
-            <div class="brand-name">Penguin <span class="brand-tag">EIS</span></div>
-            <div class="brand-sub">Launch Command Center</div>
+            <div class="brand-name">Penguin EIS</div>
+            <div class="brand-sub">Executive workspace</div>
           </div>
         </div>
         <button type="button" id="close-sidebar" class="icon-btn mobile-only" aria-label="Close navigation">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
+      <!-- Functional Quick-Find Search Pill (⌘K) -->
+      <button type="button" id="btn-open-cmd" class="sidebar-search-btn" aria-label="Quick search modules and members">
+        <span class="sidebar-search-left">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Ask or search&hellip;</span>
+        </span>
+        <span class="kbd-hint">&#8984;K</span>
+      </button>
+
       <nav class="sidebar-nav" aria-label="EIS sections">
-        <div class="nav-group-label">Executive Intelligence</div>
-        <button type="button" class="nav-item active" data-tab="overview" data-accent="violet">
-          <span class="nav-icon nav-icon-violet">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <div class="nav-group-label">Main</div>
+        <button type="button" class="nav-item active" data-tab="overview">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           </span>
-          <span>Overview</span>
+          <span>Dashboard</span>
         </button>
 
-        <button type="button" class="nav-item" data-tab="users" data-accent="emerald">
-          <span class="nav-icon nav-icon-emerald">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <button type="button" class="nav-item" data-tab="users">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </span>
-          <span>Users</span>
+          <span>Members</span>
           <span id="nav-badge-users" class="nav-pill">0</span>
         </button>
 
-        <div class="nav-group-label">Alpha &amp; Beta Quality</div>
-        <button type="button" class="nav-item" data-tab="bugs" data-accent="cyan">
-          <span class="nav-icon nav-icon-cyan">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1 2M14 4l-1 2"/></svg>
+        <div class="nav-group-label">Quality &amp; Releases</div>
+        <button type="button" class="nav-item" data-tab="bugs">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4"/></svg>
           </span>
-          <span>Bug Reports &amp; Releases</span>
+          <span>Releases &amp; QA</span>
           <span id="nav-badge-bugs" class="nav-pill">0</span>
         </button>
 
-        <div class="nav-group-label">Trust, Churn &amp; Live Ops</div>
-        <button type="button" class="nav-item" data-tab="reports" data-accent="rose">
-          <span class="nav-icon nav-icon-rose">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <div class="nav-group-label">Trust &amp; Retention</div>
+        <button type="button" class="nav-item" data-tab="reports">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
           </span>
           <span>Moderation</span>
           <span id="nav-badge-reports" class="nav-pill pill-alert hidden">0</span>
         </button>
 
-        <button type="button" class="nav-item" data-tab="deletions" data-accent="amber">
-          <span class="nav-icon nav-icon-amber">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+        <button type="button" class="nav-item" data-tab="deletions">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
           </span>
-          <span>Retention &amp; Churn</span>
+          <span>Retention</span>
           <span id="nav-badge-deletions" class="nav-pill">0</span>
         </button>
 
-        <button type="button" class="nav-item" data-tab="safety" data-accent="indigo">
-          <span class="nav-icon nav-icon-indigo">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div class="nav-group-label">Workspace &amp; Ops</div>
+        <button type="button" class="nav-item" data-tab="safety">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </span>
-          <span>Safety &amp; Live Queue</span>
+          <span>System &amp; Queue</span>
           <span id="nav-badge-blocks" class="nav-pill">0</span>
         </button>
 
-        <div class="nav-group-label">Official Comms</div>
-        <button type="button" class="nav-item" data-tab="broadcast" data-accent="violet">
-          <span class="nav-icon nav-icon-violet">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <button type="button" class="nav-item" data-tab="broadcast">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
           </span>
-          <span>Official Broadcast</span>
+          <span>Official Comms</span>
           <span id="nav-badge-broadcast" class="nav-pill">0</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <a
-          href="https://supabase.com/dashboard/project/yeydspjcnjvpxivgodmy/explorer/notebook/fa2427f4-fd38-4c2f-a600-1244d32853f3"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="studio-link"
-        >
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          <span>Supabase EIS Notebook</span>
+        <a href="../index.html" class="studio-link">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Public Penguin Website</span>
         </a>
 
         <div class="admin-profile">
@@ -247,245 +236,270 @@
             <div class="admin-role" id="admin-role-label">Super Admin</div>
           </div>
           <button type="button" id="btn-open-password-modal" class="icon-btn" title="Change admin password" aria-label="Change admin password">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
           <button type="button" id="btn-logout" class="icon-btn" title="Sign out" aria-label="Sign out">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </div>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
+    <!-- Right Floating Frosted Pearl Workspace Window -->
     <div class="main-wrap">
-      <!-- Demo Preview Banner (Strictly visible ONLY when ?demo=1) -->
+      <!-- Demo Preview Banner (Visible ONLY when ?demo=1) -->
       <div id="demo-banner" class="demo-banner hidden" role="status">
         <div class="demo-banner-left">
-          <span class="demo-badge">DEMO PREVIEW DATA</span>
-          <span class="demo-text">Showing sample Alpha launch telemetry for visual verification. Live Supabase writes are disabled in preview mode.</span>
+          <span class="demo-badge">PREVIEW LAYOUT DATA</span>
+          <span class="demo-text">Viewing sample Alpha dataset for layout preview. Sign in to inspect and manage your live Penguin database.</span>
         </div>
-        <a href="./" class="btn btn-xs btn-demo-exit">Sign In to Live EIS →</a>
+        <a href="./" class="btn btn-xs btn-primary">Sign In to Live EIS &rarr;</a>
       </div>
 
-      <!-- Top Bar -->
-      <header class="topbar surface-card">
+      <!-- Editorial Greeting Header -->
+      <header class="topbar">
         <div class="topbar-left">
           <button type="button" id="open-sidebar" class="icon-btn mobile-only" aria-label="Open menu">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div>
             <div class="title-row">
-              <h2 id="view-title" class="page-title">Executive Overview</h2>
-              <span id="demo-pill-inline" class="demo-pill-inline hidden">DEMO PREVIEW DATA</span>
+              <h2 id="view-title" class="page-title">Good evening, Penguin Admin</h2>
+              <span id="demo-pill-inline" class="demo-pill-inline hidden">PREVIEW</span>
             </div>
             <div class="sync-meta">
               <span class="live-dot" id="live-dot"></span>
-              <span id="sync-status">Connecting to Supabase…</span>
+              <span id="sync-status">Connecting to Supabase&hellip;</span>
             </div>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <!-- Theme Switcher: Vibrant Dark / Crisp Daylight -->
-          <button type="button" id="theme-toggle" class="theme-switch-btn" title="Toggle Vibrant Dark / Daylight Light theme" aria-label="Toggle color theme">
-            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <span id="theme-toggle-label">Daylight</span>
+          <button type="button" id="theme-toggle" class="theme-switch-btn" title="Switch between Studio Glass and Midnight Glass" aria-label="Switch glass mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="theme-toggle-label">Midnight</span>
           </button>
 
           <label class="toggle-chip" title="Automatically refresh live telemetry every 30 seconds">
             <input type="checkbox" id="auto-refresh-toggle" checked />
-            <span class="toggle-track"></span>
-            <span class="toggle-label">Live 30s</span>
+            <span>Auto 30s</span>
           </label>
 
           <button type="button" id="btn-export" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Export CSV</span>
           </button>
 
-          <button type="button" id="btn-refresh" class="btn btn-primary">
-            <svg id="refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            <span>Sync Now</span>
+          <button type="button" id="btn-refresh" class="btn btn-ghost">
+            <svg id="refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Sync</span>
+          </button>
+
+          <button type="button" id="btn-top-broadcast" class="btn btn-primary" data-jump="broadcast">
+            <span>+ Broadcast</span>
           </button>
         </div>
       </header>
 
       <!-- ================================================================= -->
-      <!-- TAB 1: EXECUTIVE OVERVIEW                                         -->
+      <!-- TAB 1: SPATIAL DASHBOARD OVERVIEW                                 -->
       <!-- ================================================================= -->
       <section id="tab-overview" class="tab-panel active">
-        <!-- Executive Decision Signals Bar (Top of Overview) -->
+        <!-- Row 1: V63 Asymmetric Hero Bento (Velvet-Plum Spotlight + Today's Pulse Card) -->
+        <div class="studio-bento-top">
+          <!-- Left: Deep Velvet-Plum Spotlight Card -->
+          <article class="hero-spotlight-card">
+            <div>
+              <div class="spotlight-pill">
+                <span class="spotlight-dot"></span>
+                <span id="spot-live-pill-text">Alpha live &middot; 0 members online</span>
+              </div>
+
+              <h3 class="spotlight-title" id="spot-headline">
+                Community pulse is steady across Penguin
+              </h3>
+              <p class="spotlight-copy" id="spot-summary">
+                Live telemetry across registered members, anonymous chats, voice calls, and safety moderation.
+              </p>
+
+              <div class="spotlight-inline-stats">
+                <div>
+                  <div class="spot-stat-val" id="spot-stat-users">0</div>
+                  <div class="spot-stat-lbl">members joined</div>
+                </div>
+                <div>
+                  <div class="spot-stat-val" id="spot-stat-chats">0</div>
+                  <div class="spot-stat-lbl">conversations</div>
+                </div>
+                <div>
+                  <div class="spot-stat-val" id="spot-stat-retention">100%</div>
+                  <div class="spot-stat-lbl">cohort retained</div>
+                </div>
+              </div>
+
+              <div class="spotlight-actions">
+                <button type="button" class="btn btn-spot-white" data-jump="users">
+                  <span>View directory &nearr;</span>
+                </button>
+                <button type="button" class="btn btn-spot-glass" data-jump="broadcast">
+                  <span>+ Official alert</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Radial Retention / Health Gauge with Orbiting Member Chips -->
+            <div class="spotlight-orbit-wrap" aria-label="Platform retention radial gauge">
+              <div class="orbit-ring-dashed"></div>
+              <div id="spot-orbit-gauge"></div>
+              <div id="spot-orbit-chips"></div>
+            </div>
+          </article>
+
+          <!-- Right: Frosted Pearl Calendar & Live Ops Queue Card -->
+          <article class="schedule-card surface-card">
+            <div class="sched-head">
+              <div class="sched-date-left">
+                <span class="sched-day-num" id="sched-day-num">28</span>
+                <div>
+                  <div class="sched-day-name" id="sched-day-name">Sunday</div>
+                  <div class="sched-month-sub" id="sched-month-sub">December 2026 &middot; EAT</div>
+                </div>
+              </div>
+              <button type="button" class="icon-btn" data-jump="safety" title="System &amp; queue health" aria-label="System and queue health">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </button>
+            </div>
+
+            <!-- 7-Day Week Strip (Today highlighted in Velvet Plum) -->
+            <div id="sched-week-strip" class="sched-week-strip" aria-label="Current week activity"></div>
+
+            <!-- 3 Live Operational Slots -->
+            <div id="sched-ops-feed" class="sched-feed"></div>
+          </article>
+        </div>
+
+        <!-- Row 2: 4 Tactile Frosted Stat Bento Cards (3 Pearl Glass + 1 Velvet-Plum Accent) -->
+        <div class="kpi-hero-grid">
+          <!-- 1. Registered Members (Frosted Pearl) -->
+          <article class="kpi-card surface-card" data-jump="users" role="button" tabindex="0">
+            <div class="kpi-top">
+              <span class="kpi-icon-tile">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              </span>
+              <span class="delta-pill pill-violet" id="kpi-new-7d">+0 7d</span>
+            </div>
+            <div class="kpi-value" id="kpi-total-users">&mdash;</div>
+            <div class="kpi-foot-row">
+              <div>
+                <div class="kpi-label">Active members</div>
+                <div class="kpi-meta" id="kpi-new-30d">+0 in 30 days</div>
+              </div>
+              <div class="kpi-spark" id="spark-signups" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <!-- 2. Stickiness & Live Presence (Frosted Pearl) -->
+          <article class="kpi-card surface-card" data-jump="users" role="button" tabindex="0">
+            <div class="kpi-top">
+              <span class="kpi-icon-tile">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </span>
+              <span class="delta-pill pill-emerald" id="kpi-online-now">0 online</span>
+            </div>
+            <div class="kpi-value" id="kpi-stickiness">&mdash;</div>
+            <div class="kpi-foot-row">
+              <div>
+                <div class="kpi-label">DAU / MAU stickiness</div>
+                <div class="kpi-meta" id="kpi-dau-mau-line">0 DAU &middot; 0 WAU &middot; 0 MAU</div>
+              </div>
+              <div class="kpi-spark" id="ring-stickiness" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <!-- 3. Messages & Talk Time (Signature Velvet-Plum Accent Card) -->
+          <article class="kpi-card surface-card kpi-accent-plum">
+            <div class="kpi-top">
+              <span class="kpi-icon-tile">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="delta-pill" id="kpi-messages-24h">0 in 24h</span>
+            </div>
+            <div class="kpi-value" id="kpi-total-messages">&mdash;</div>
+            <div class="kpi-foot-row">
+              <div>
+                <div class="kpi-label">Messages exchanged</div>
+                <div class="kpi-meta" id="kpi-voice-summary">0.0m voice &middot; 0 calls</div>
+              </div>
+              <div class="kpi-spark" id="spark-messages" aria-hidden="true"></div>
+            </div>
+          </article>
+
+          <!-- 4. Moderation & Friendships (Frosted Pearl) -->
+          <article class="kpi-card surface-card" data-jump="reports" role="button" tabindex="0">
+            <div class="kpi-top">
+              <span class="kpi-icon-tile">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <span class="delta-pill pill-emerald" id="kpi-reports-status">Queue clear</span>
+            </div>
+            <div class="kpi-value" id="kpi-open-reports">&mdash;</div>
+            <div class="kpi-foot-row">
+              <div>
+                <div class="kpi-label">Open safety reports</div>
+                <div class="kpi-meta" id="kpi-chats-breakdown">0 friend &middot; 0 anon rooms</div>
+              </div>
+              <div class="kpi-spark" id="ring-reveal" aria-hidden="true"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Hidden compatibility anchors kept synced for signal helpers -->
+        <div class="hidden" aria-hidden="true">
+          <span id="kpi-active-queue"></span>
+          <span id="kpi-reveal-rate"></span>
+          <span id="kpi-total-chats-pill"></span>
+          <span id="kpi-voice-chats-meta"></span>
+          <span id="kpi-new-bugs"></span>
+          <span id="kpi-crashes-line"></span>
+          <span id="kpi-latest-apk-box"></span>
+          <span id="kpi-bugs-status-pill"></span>
+          <span id="kpi-bugs-total-meta"></span>
+          <span id="kpi-retention-sub"></span>
+          <span id="ring-retention"></span>
+          <span id="kpi-total-reports"></span>
+        </div>
+
+        <!-- Row 3: Actionable Launch Signals Strip -->
         <div class="signals-panel surface-card">
           <div class="signals-header">
             <div class="signals-title-wrap">
               <span class="signals-pulse-icon">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </span>
               <div>
-                <h3 class="signals-heading">Executive Launch Signals</h3>
-                <p class="signals-sub">Real-time Alpha &amp; Beta decision intelligence computed from live user, funnel, release, and safety telemetry</p>
+                <h3 class="signals-heading">Operational Insights</h3>
+                <p class="signals-sub">Computed live from community activity, APK rollout, and moderation queues</p>
               </div>
             </div>
-            <span class="badge-pill badge-violet" id="signals-summary-badge">Analyzing live telemetry…</span>
+            <span class="badge-pill badge-violet" id="signals-summary-badge">Analyzing telemetry&hellip;</span>
           </div>
           <div id="executive-signals-grid" class="signals-grid"></div>
         </div>
 
-        <!-- Colorful Multi-Hue KPI Hero Grid (6 Distinct Palette Families) -->
-        <div class="kpi-hero-grid">
-          <!-- 1. Growth & Users (Electric Violet -> Indigo) -->
-          <article class="kpi-card surface-card kpi-theme-violet" data-jump="users" role="button" tabindex="0">
-            <div class="kpi-top">
-              <div>
-                <span class="kpi-eyebrow">Growth &amp; Cohort</span>
-                <div class="kpi-label">Total Active Users</div>
-              </div>
-              <span class="kpi-icon-badge badge-grad-violet">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </span>
-            </div>
-            <div class="kpi-mid">
-              <div class="kpi-value" id="kpi-total-users">—</div>
-              <div class="kpi-spark" id="spark-signups" aria-hidden="true"></div>
-            </div>
-            <div class="kpi-foot">
-              <span class="delta-pill pill-violet" id="kpi-new-7d">+0 this week</span>
-              <span class="kpi-meta" id="kpi-new-30d">+0 in 30d</span>
-            </div>
-          </article>
-
-          <!-- 2. Active & Stickiness (Emerald -> Teal) -->
-          <article class="kpi-card surface-card kpi-theme-emerald" data-jump="users" role="button" tabindex="0">
-            <div class="kpi-top">
-              <div>
-                <span class="kpi-eyebrow">Active &amp; Stickiness</span>
-                <div class="kpi-label">DAU / MAU &amp; Online</div>
-              </div>
-              <span class="kpi-icon-badge badge-grad-emerald">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              </span>
-            </div>
-            <div class="kpi-mid">
-              <div>
-                <div class="kpi-value" id="kpi-stickiness">—</div>
-                <div class="kpi-inline-sub" id="kpi-dau-mau-line">0 DAU · 0 WAU · 0 MAU</div>
-              </div>
-              <div class="kpi-ring-wrap" id="ring-stickiness" aria-hidden="true"></div>
-            </div>
-            <div class="kpi-foot">
-              <span class="delta-pill pill-emerald"><span class="pulse-dot-sm"></span><span id="kpi-online-now">0 online now</span></span>
-              <span class="kpi-meta" id="kpi-active-queue">0 in queue</span>
-            </div>
-          </article>
-
-          <!-- 3. Engagement & Voice (Sky Cyan -> Blue) -->
-          <article class="kpi-card surface-card kpi-theme-cyan">
-            <div class="kpi-top">
-              <div>
-                <span class="kpi-eyebrow">Engagement &amp; Voice</span>
-                <div class="kpi-label">Messages &amp; Talk Time</div>
-              </div>
-              <span class="kpi-icon-badge badge-grad-cyan">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-            </div>
-            <div class="kpi-mid">
-              <div class="kpi-value" id="kpi-total-messages">—</div>
-              <div class="kpi-spark" id="spark-messages" aria-hidden="true"></div>
-            </div>
-            <div class="kpi-foot">
-              <span class="delta-pill pill-cyan" id="kpi-messages-24h">0 in 24h</span>
-              <span class="kpi-meta" id="kpi-voice-summary">0.0m voice · 0 calls</span>
-            </div>
-          </article>
-
-          <!-- 4. Friend Reveal Funnel (Amber Gold -> Coral) -->
-          <article class="kpi-card surface-card kpi-theme-amber">
-            <div class="kpi-top">
-              <div>
-                <span class="kpi-eyebrow">Social Conversion</span>
-                <div class="kpi-label">Friend Reveal Rate</div>
-              </div>
-              <span class="kpi-icon-badge badge-grad-amber">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-              </span>
-            </div>
-            <div class="kpi-mid">
-              <div>
-                <div class="kpi-value" id="kpi-reveal-rate">—</div>
-                <div class="kpi-inline-sub" id="kpi-chats-breakdown">0 chats · 0 friend</div>
-              </div>
-              <div class="kpi-ring-wrap" id="ring-reveal" aria-hidden="true"></div>
-            </div>
-            <div class="kpi-foot">
-              <span class="delta-pill pill-amber" id="kpi-total-chats-pill">0 total rooms</span>
-              <span class="kpi-meta" id="kpi-voice-chats-meta">0 voice rooms</span>
-            </div>
-          </article>
-
-          <!-- 5. Bug Reports & Release Health (Rose -> Crimson / Cyan) -->
-          <article class="kpi-card surface-card kpi-theme-rose" data-jump="bugs" role="button" tabindex="0">
-            <div class="kpi-top">
-              <div>
-                <span class="kpi-eyebrow">Alpha / Beta QA</span>
-                <div class="kpi-label">Untriaged Bugs &amp; Crashes</div>
-              </div>
-              <span class="kpi-icon-badge badge-grad-rose">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m19 7-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4"/></svg>
-              </span>
-            </div>
-            <div class="kpi-mid">
-              <div>
-                <div class="kpi-value" id="kpi-new-bugs">—</div>
-                <div class="kpi-inline-sub" id="kpi-crashes-line">0 crashes · 0 fixed</div>
-              </div>
-              <div class="kpi-mini-pill-stack" id="kpi-latest-apk-box"></div>
-            </div>
-            <div class="kpi-foot">
-              <span class="delta-pill pill-rose" id="kpi-bugs-status-pill">Triage queue</span>
-              <span class="kpi-meta" id="kpi-bugs-total-meta">0 total logs</span>
-            </div>
-          </article>
-
-          <!-- 6. Moderation & Retention Health (Pink / Coral / Emerald) -->
-          <article class="kpi-card surface-card kpi-theme-indigo" data-jump="reports" role="button" tabindex="0">
-            <div class="kpi-top">
-              <div>
-                <span class="kpi-eyebrow">Trust &amp; Retention</span>
-                <div class="kpi-label">Open User Reports</div>
-              </div>
-              <span class="kpi-icon-badge badge-grad-indigo">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </span>
-            </div>
-            <div class="kpi-mid">
-              <div>
-                <div class="kpi-value" id="kpi-open-reports">—</div>
-                <div class="kpi-inline-sub" id="kpi-retention-sub">100% retained · 0 left</div>
-              </div>
-              <div class="kpi-ring-wrap" id="ring-retention" aria-hidden="true"></div>
-            </div>
-            <div class="kpi-foot">
-              <span class="delta-pill pill-emerald" id="kpi-reports-status">Queue clear</span>
-              <span class="kpi-meta" id="kpi-total-reports">0 reports · 0 blocks</span>
-            </div>
-          </article>
-        </div>
-
-        <!-- Row 1: 30-Day Multi-Series Smooth Gradient Area Chart + Activation Funnel -->
+        <!-- Row 4: 30-Day Velocity Chart + Activation Funnel -->
         <div class="overview-grid-primary">
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-violet">30-Day Velocity</span>
-                <h3 class="card-title">Growth, Messaging Pulse &amp; Churn</h3>
-                <p class="card-sub">Daily new signups &amp; account exits (left axis) overlaid with daily message volume (right axis)</p>
+                <span class="section-tag tag-violet">30-Day Trajectory</span>
+                <h3 class="card-title">Signups, Messaging &amp; Account Exits</h3>
+                <p class="card-sub">Daily signups &amp; exits (left) alongside daily messages sent (right)</p>
               </div>
               <div class="legend-pills">
                 <span class="legend-chip"><i class="swatch swatch-violet"></i>Signups</span>
                 <span class="legend-chip"><i class="swatch swatch-cyan"></i>Messages</span>
-                <span class="legend-chip"><i class="swatch swatch-rose"></i>Deleted</span>
+                <span class="legend-chip"><i class="swatch swatch-rose"></i>Exited</span>
               </div>
             </div>
             <div class="chart-box chart-area-lg">
@@ -496,9 +510,9 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-amber">Conversion Pipeline</span>
-                <h3 class="card-title">User Activation Funnel</h3>
-                <p class="card-sub">Progression from signup to mutual friend reveal</p>
+                <span class="section-tag tag-amber">Activation Pipeline</span>
+                <h3 class="card-title">Member Journey Funnel</h3>
+                <p class="card-sub">From account signup to mutual friendship</p>
               </div>
               <span class="badge-pill badge-amber" id="funnel-overall-badge">0% end-to-end</span>
             </div>
@@ -506,16 +520,16 @@
           </article>
         </div>
 
-        <!-- Row 2: Gender Distribution + Age Cohorts + Chat Modes/Media Mix -->
+        <!-- Row 5: Gender Balance + Age Cohorts + Channel Mix -->
         <div class="overview-grid-tri">
           <article class="card surface-card">
             <div class="card-head">
               <div>
                 <span class="section-tag tag-pink">Demographics</span>
-                <h3 class="card-title">Gender Balance &amp; Presence</h3>
-                <p class="card-sub">Active cohort split &amp; who is online now</p>
+                <h3 class="card-title">Gender Balance</h3>
+                <p class="card-sub">Cohort split &amp; current online presence</p>
               </div>
-              <span class="badge-subtle" id="gender-total-badge">0 users</span>
+              <span class="badge-subtle" id="gender-total-badge">0 members</span>
             </div>
             <div class="donut-layout">
               <div class="chart-box chart-donut-box">
@@ -532,9 +546,9 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-cyan">Age Cohorts</span>
+                <span class="section-tag tag-cyan">Age Brackets</span>
                 <h3 class="card-title">Age Distribution</h3>
-                <p class="card-sub">Member concentration across age brackets</p>
+                <p class="card-sub">Registered cohort by age group</p>
               </div>
             </div>
             <div class="chart-box chart-bar-box">
@@ -545,14 +559,14 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-emerald">Channel Mix</span>
-                <h3 class="card-title" id="engagement-chart-title">Chat Modes &amp; Media</h3>
-                <p class="card-sub" id="engagement-chart-sub">Breakdown of chat categories &amp; message formats</p>
+                <span class="section-tag tag-emerald">Activity Mix</span>
+                <h3 class="card-title" id="engagement-chart-title">Chat Categories</h3>
+                <p class="card-sub" id="engagement-chart-sub">Breakdown of room modes &amp; message formats</p>
               </div>
               <div class="segmented" role="tablist" aria-label="Engagement breakdown view">
                 <button type="button" class="seg-btn active" data-eng="modes">Rooms</button>
                 <button type="button" class="seg-btn" data-eng="types">Media</button>
-                <button type="button" class="seg-btn" data-eng="messages">14d Pulse</button>
+                <button type="button" class="seg-btn" data-eng="messages">14d</button>
               </div>
             </div>
             <div class="chart-box chart-bar-box">
@@ -561,17 +575,15 @@
           </article>
         </div>
 
-        <!-- Row 3: Overall 7x24 Kampala Activity Heatmap (Aggregate Platform Density Only) -->
+        <!-- Row 6: Overall 7x24 Kampala Activity Heatmap -->
         <article class="card surface-card" id="heatmap-card">
           <div class="card-head">
             <div>
-              <span class="section-tag tag-cyan">Kampala Time (EAT · UTC+3)</span>
-              <h3 class="card-title">Overall 7×24 Platform Activity</h3>
-              <p class="card-sub">Aggregate hourly usage across days of the week — zero individual user tracking</p>
+              <span class="section-tag tag-violet">Kampala Time (EAT &middot; UTC+3)</span>
+              <h3 class="card-title">Overall 7&times;24 Platform Activity</h3>
+              <p class="card-sub">Aggregate hourly usage across the week &mdash; zero individual activity surveillance</p>
             </div>
-            <div class="heatmap-meta-pills">
-              <span class="badge-pill badge-cyan" id="heatmap-peak-badge">Peak: —</span>
-            </div>
+            <span class="badge-pill badge-violet" id="heatmap-peak-badge">Peak: &mdash;</span>
           </div>
 
           <div class="heatmap-scroll">
@@ -587,34 +599,34 @@
               <span class="hm-swatch hm-lvl-2"></span>
               <span class="hm-swatch hm-lvl-3"></span>
               <span class="hm-swatch hm-lvl-4"></span>
-              <span class="muted">Hotspot</span>
+              <span class="muted">Peak</span>
             </div>
           </div>
         </article>
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 2: USERS DIRECTORY                                            -->
+      <!-- TAB 2: MEMBERS DIRECTORY                                          -->
       <!-- ================================================================= -->
       <section id="tab-users" class="tab-panel">
         <div class="kpi-strip-4">
-          <article class="mini-kpi surface-card accent-top-violet">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Total Registered</span>
             <span class="mini-kpi-val" id="usr-kpi-total">0</span>
             <span class="mini-kpi-sub" id="usr-kpi-new">+0 joined last 7d</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-emerald">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Online Right Now</span>
             <span class="mini-kpi-val" id="usr-kpi-online">0</span>
             <span class="mini-kpi-sub" id="usr-kpi-online-pct">0% live presence</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-cyan">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Joined (Last 30d)</span>
             <span class="mini-kpi-val" id="usr-kpi-chatted">0</span>
             <span class="mini-kpi-sub" id="usr-kpi-photo">0 with profile photo</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-amber">
-            <span class="mini-kpi-lbl">Platform Retention</span>
+          <article class="mini-kpi surface-card">
+            <span class="mini-kpi-lbl">Cohort Retention</span>
             <span class="mini-kpi-val" id="usr-kpi-friends">100%</span>
             <span class="mini-kpi-sub" id="usr-kpi-voice">0 accounts left</span>
           </article>
@@ -623,8 +635,8 @@
         <div class="card surface-card">
           <div class="toolbar">
             <div class="search-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="users-search" type="search" placeholder="Search by display name, email, or UUID…" />
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="users-search" type="search" placeholder="Search by name, email, or UUID&hellip;" />
             </div>
 
             <div class="filter-row">
@@ -635,28 +647,28 @@
                 <button type="button" class="filter-pill" data-val="Unspecified">Unspecified</button>
               </div>
 
-              <select id="users-status-filter" class="select-input" aria-label="Filter users by status">
+              <select id="users-status-filter" class="select-input" aria-label="Filter members by status">
                 <option value="all">All Members</option>
                 <option value="online">Online Now</option>
                 <option value="reported">Was Reported</option>
                 <option value="reporter">Filed a Report</option>
               </select>
 
-              <select id="users-sort" class="select-input" aria-label="Sort users">
+              <select id="users-sort" class="select-input" aria-label="Sort members">
                 <option value="newest">Newest Joined</option>
                 <option value="reports">Safety Reports</option>
               </select>
 
               <button type="button" id="btn-export-users" class="btn btn-ghost">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>Export CSV</span>
               </button>
             </div>
           </div>
 
           <div class="table-meta-bar">
-            <span id="users-count-label">Showing 0 users</span>
-            <span class="muted">Overall registered member directory (private chats &amp; calls are never tracked per user)</span>
+            <span id="users-count-label">Showing 0 members</span>
+            <span class="muted">Click any row to inspect account details or send a Penguin Official message</span>
           </div>
 
           <div class="table-scroll">
@@ -678,42 +690,41 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 3: BUG REPORTS & ALPHA RELEASES (NEW!)                        -->
+      <!-- TAB 3: RELEASES & TESTER QA                                       -->
       <!-- ================================================================= -->
       <section id="tab-bugs" class="tab-panel">
         <div class="kpi-strip-4">
-          <article class="mini-kpi surface-card accent-top-rose">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">New / Untriaged</span>
             <span class="mini-kpi-val" id="bug-kpi-new">0</span>
-            <span class="mini-kpi-sub" id="bug-kpi-7d">0 submitted in last 7d</span>
+            <span class="mini-kpi-sub" id="bug-kpi-7d">0 submitted last 7d</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-crimson">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Crash Reports</span>
             <span class="mini-kpi-val" id="bug-kpi-crashes">0</span>
-            <span class="mini-kpi-sub">High-priority stability logs</span>
+            <span class="mini-kpi-sub">Stability priority logs</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-amber">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">In Triage</span>
             <span class="mini-kpi-val" id="bug-kpi-triaged">0</span>
-            <span class="mini-kpi-sub" id="bug-kpi-wontfix">0 marked won't fix</span>
+            <span class="mini-kpi-sub" id="bug-kpi-wontfix">0 marked won&rsquo;t fix</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-emerald">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Fixed &amp; Resolved</span>
             <span class="mini-kpi-val" id="bug-kpi-fixed">0</span>
-            <span class="mini-kpi-sub" id="bug-kpi-total">0 total tester submissions</span>
+            <span class="mini-kpi-sub" id="bug-kpi-total">0 total submissions</span>
           </article>
         </div>
 
-        <!-- Release Adoption & Device Intelligence -->
         <div class="split-grid">
           <article class="card surface-card">
             <div class="card-head">
               <div>
                 <span class="section-tag tag-violet">OTA &amp; APK Rollout</span>
                 <h3 class="card-title">App Version Adoption</h3>
-                <p class="card-sub">Active testers by APK version &amp; build number</p>
+                <p class="card-sub">Active devices by installed APK version &amp; build</p>
               </div>
-              <span class="badge-pill badge-violet" id="latest-version-pill">Latest: —</span>
+              <span class="badge-pill badge-violet" id="latest-version-pill">Latest: &mdash;</span>
             </div>
             <div id="version-adoption-list" class="version-list"></div>
           </article>
@@ -721,9 +732,9 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-cyan">Hardware Fleet</span>
-                <h3 class="card-title">Top Android Devices</h3>
-                <p class="card-sub">Tester device models reporting telemetry</p>
+                <span class="section-tag tag-cyan">Device Fleet</span>
+                <h3 class="card-title">Top Android Models</h3>
+                <p class="card-sub">Hardware models reporting version heartbeats</p>
               </div>
               <span class="badge-subtle" id="devices-count-badge">0 models</span>
             </div>
@@ -733,11 +744,10 @@
           </article>
         </div>
 
-        <!-- Tester Bug, Crash & Feedback Triage Queue -->
         <div class="card surface-card">
           <div class="card-head">
             <div>
-              <span class="section-tag tag-rose">Tester Feedback Loop</span>
+              <span class="section-tag tag-rose">Tester Feedback</span>
               <h3 class="card-title">Bug, Crash &amp; Idea Triage Queue</h3>
               <p class="card-sub">In-app tester submissions with device model, OS version, APK build, and one-click status updates</p>
             </div>
@@ -746,8 +756,8 @@
 
           <div class="toolbar">
             <div class="search-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="bugs-search" type="search" placeholder="Search bugs, device, or version…" />
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="bugs-search" type="search" placeholder="Search bugs, device, or version&hellip;" />
             </div>
 
             <div class="filter-row">
@@ -764,7 +774,7 @@
                 <button type="button" class="filter-pill" data-val="new">New</button>
                 <button type="button" class="filter-pill" data-val="triaged">Triaged</button>
                 <button type="button" class="filter-pill" data-val="fixed">Fixed</button>
-                <button type="button" class="filter-pill" data-val="wont_fix">Won't Fix</button>
+                <button type="button" class="filter-pill" data-val="wont_fix">Won&rsquo;t Fix</button>
               </div>
             </div>
           </div>
@@ -774,40 +784,39 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 4: MODERATION (REPORTED USERS)                                -->
+      <!-- TAB 4: MODERATION & TRUST                                         -->
       <!-- ================================================================= -->
       <section id="tab-reports" class="tab-panel">
         <div class="kpi-strip-4">
-          <article class="mini-kpi surface-card accent-top-rose">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Open Reports</span>
             <span class="mini-kpi-val" id="rep-kpi-open">0</span>
             <span class="mini-kpi-sub">Awaiting admin review</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-amber">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Total Reports</span>
             <span class="mini-kpi-val" id="rep-kpi-total">0</span>
-            <span class="mini-kpi-sub">All-time safety filings</span>
+            <span class="mini-kpi-sub">All-time community filings</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-violet">
-            <span class="mini-kpi-lbl">Unique Flagged Users</span>
+          <article class="mini-kpi surface-card">
+            <span class="mini-kpi-lbl">Flagged Accounts</span>
             <span class="mini-kpi-val" id="rep-kpi-unique">0</span>
             <span class="mini-kpi-sub" id="rep-kpi-reporters-sub">0 distinct accounts reported</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-cyan">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">People Who Reported</span>
             <span class="mini-kpi-val" id="rep-kpi-reporters">0</span>
             <span class="mini-kpi-sub" id="rep-kpi-blocks-sub">0 peer blocks recorded</span>
           </article>
         </div>
 
-        <!-- Report Reasons, People Who Reported, & Repeat-Offender Watch -->
-        <div class="overview-grid-tri" style="margin-bottom:18px">
+        <div class="overview-grid-tri">
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-rose">Violation Categories</span>
-                <h3 class="card-title">Report Reasons Breakdown</h3>
-                <p class="card-sub">Distribution of community report triggers</p>
+                <span class="section-tag tag-rose">Report Triggers</span>
+                <h3 class="card-title">Report Reasons</h3>
+                <p class="card-sub">Distribution of filed report categories</p>
               </div>
             </div>
             <div id="report-reasons-list" class="reasons-bars"></div>
@@ -816,8 +825,8 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-cyan">Community Reporters</span>
-                <h3 class="card-title">People Who Have Reported</h3>
+                <span class="section-tag tag-cyan">Reporters</span>
+                <h3 class="card-title">People Who Reported</h3>
                 <p class="card-sub">Members who submitted safety reports</p>
               </div>
             </div>
@@ -827,9 +836,9 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-amber">Reported Accounts</span>
-                <h3 class="card-title">Reported Users Watchlist</h3>
-                <p class="card-sub">Accounts with community reports filed against them</p>
+                <span class="section-tag tag-amber">Watchlist</span>
+                <h3 class="card-title">Reported Accounts</h3>
+                <p class="card-sub">Members with safety reports on file</p>
               </div>
             </div>
             <div id="repeat-offenders-list" class="compact-list"></div>
@@ -839,8 +848,8 @@
         <div class="card surface-card">
           <div class="toolbar">
             <div class="search-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="reports-search" type="search" placeholder="Search reported member, reporter, reason, or notes…" />
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="reports-search" type="search" placeholder="Search reported member, reporter, reason, or notes&hellip;" />
             </div>
             <div class="pill-group" id="reports-status-filter">
               <button type="button" class="filter-pill active" data-val="all">All</button>
@@ -860,25 +869,25 @@
       <!-- ================================================================= -->
       <section id="tab-deletions" class="tab-panel">
         <div class="kpi-strip-4">
-          <article class="mini-kpi surface-card accent-top-emerald">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Platform Retention</span>
             <span class="mini-kpi-val" id="del-kpi-retention">100%</span>
-            <span class="mini-kpi-sub">Active / (Active + Left)</span>
+            <span class="mini-kpi-sub">Active / (Active + Exited)</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-cyan">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Avg Tenure Before Exit</span>
             <span class="mini-kpi-val" id="del-kpi-tenure">0d</span>
             <span class="mini-kpi-sub">Mean days active prior to leaving</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-rose">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Total Deleted / Left</span>
             <span class="mini-kpi-val" id="del-kpi-total">0</span>
             <span class="mini-kpi-sub">Captured by DB deletion trigger</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-amber">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Left (Last 30 Days)</span>
             <span class="mini-kpi-val" id="del-kpi-30d">0</span>
-            <span class="mini-kpi-sub">Rolling 30-day churn count</span>
+            <span class="mini-kpi-sub">Rolling 30-day exits</span>
           </article>
         </div>
 
@@ -888,7 +897,7 @@
               <div>
                 <span class="section-tag tag-emerald">Cohort Loyalty</span>
                 <h3 class="card-title">Retention Health Gauge</h3>
-                <p class="card-sub">Live survival ratio of all registered Penguin accounts</p>
+                <p class="card-sub">Survival ratio across all registered Penguin accounts</p>
               </div>
               <span class="badge-pill badge-emerald" id="retention-health-pill">Healthy</span>
             </div>
@@ -901,9 +910,9 @@
           <article class="card surface-card">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-rose">Churn Demographics</span>
+                <span class="section-tag tag-rose">Exit Breakdown</span>
                 <h3 class="card-title">Deleted Accounts by Gender</h3>
-                <p class="card-sub">Demographic split of members who left</p>
+                <p class="card-sub">Demographic split of former accounts</p>
               </div>
               <span class="badge-pill badge-emerald">DB Trigger Armed</span>
             </div>
@@ -916,8 +925,8 @@
         <div class="card surface-card">
           <div class="toolbar">
             <div class="search-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="deletions-search" type="search" placeholder="Search former member name, email, or reason…" />
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="deletions-search" type="search" placeholder="Search former member name, email, or reason&hellip;" />
             </div>
             <div class="pill-group" id="deletions-gender-filter">
               <button type="button" class="filter-pill active" data-val="all">All Genders</button>
@@ -948,7 +957,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 6: SAFETY & LIVE QUEUE                                        -->
+      <!-- TAB 6: SYSTEM HEALTH & LIVE MATCH QUEUE                           -->
       <!-- ================================================================= -->
       <section id="tab-safety" class="tab-panel">
         <div class="live-queue-hero surface-card">
@@ -959,12 +968,12 @@
               <div class="queue-radar-core" id="safety-kpi-queue">0</div>
             </div>
             <div>
-              <span class="section-tag tag-emerald">Real-Time Matchmaking</span>
-              <h3 class="card-title" style="font-size:19px;margin-top:4px">Live Matching Queue Indicator</h3>
-              <p class="card-sub" id="queue-liquidity-copy">Monitoring active matchmaking heartbeats within the last 2 minutes.</p>
+              <span class="section-tag tag-violet">Real-Time Pairing</span>
+              <h3 class="card-title" style="font-size:18.5px;margin-top:4px">Live Matchmaking Queue</h3>
+              <p class="card-sub" id="queue-liquidity-copy">Monitoring active search heartbeats within the last 2 minutes.</p>
               <div class="queue-pills-row">
                 <span class="delta-pill pill-emerald" id="safety-online-pool">0 online members</span>
-                <span class="delta-pill pill-cyan" id="safety-voice-pill">0 voice calls · 0.0m</span>
+                <span class="delta-pill pill-cyan" id="safety-voice-pill">0 voice calls &middot; 0.0m</span>
                 <span class="delta-pill pill-violet" id="safety-blocks-pill">0 shielded pairs</span>
               </div>
             </div>
@@ -972,40 +981,72 @@
         </div>
 
         <div class="kpi-strip-3">
-          <article class="mini-kpi surface-card accent-top-emerald">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Active Match Queue</span>
             <span class="mini-kpi-val" id="safety-card-queue">0</span>
             <span class="mini-kpi-sub">Live heartbeats (&lt; 2 min)</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-violet">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Shielded Block Pairs</span>
             <span class="mini-kpi-val" id="safety-kpi-blocks">0</span>
             <span class="mini-kpi-sub">Prevented from ever rematching</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-cyan">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Completed Voice Calls</span>
             <span class="mini-kpi-val" id="safety-kpi-calls">0</span>
             <span class="mini-kpi-sub" id="safety-kpi-voice-mins">0.0 total call minutes</span>
           </article>
         </div>
+
+        <!-- Live Backend & APK Gateway Infrastructure Monitor -->
+        <article class="card surface-card">
+          <div class="card-head">
+            <div>
+              <span class="section-tag tag-emerald">Infrastructure &amp; Keep-Alive</span>
+              <h3 class="card-title">Live Backend &amp; APK Gateway Probes</h3>
+              <p class="card-sub">Direct verification of your Supabase Postgres health function and website APK download stream</p>
+            </div>
+            <button type="button" id="btn-probe-health" class="btn btn-primary btn-xs">
+              <span>Run Live Check</span>
+            </button>
+          </div>
+
+          <div class="health-probe-grid">
+            <div class="health-probe-item">
+              <div>
+                <div class="user-name">Postgres &amp; Keep-Alive Function</div>
+                <div class="user-email" id="probe-db-meta">/functions/v1/health &middot; Ready to check</div>
+              </div>
+              <span class="chip chip-emerald" id="probe-db-status">Active</span>
+            </div>
+
+            <div class="health-probe-item">
+              <div>
+                <div class="user-name">Direct Website APK Gateway</div>
+                <div class="user-email" id="probe-apk-meta">/functions/v1/download-apk &middot; Ready to check</div>
+              </div>
+              <span class="chip chip-violet" id="probe-apk-status">Active</span>
+            </div>
+          </div>
+        </article>
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 7: GLOBAL OFFICIAL BROADCAST (ALERT EVERYONE AT ONCE)         -->
+      <!-- TAB 7: OFFICIAL COMMS (GLOBAL BROADCAST)                          -->
       <!-- ================================================================= -->
       <section id="tab-broadcast" class="tab-panel">
         <div class="kpi-strip-3">
-          <article class="mini-kpi surface-card accent-top-violet">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">In-App Official Chat Reach</span>
             <span class="mini-kpi-val" id="bcast-kpi-users">0</span>
             <span class="mini-kpi-sub">100% of registered Penguin members</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-emerald">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Active Push Devices (FCM)</span>
             <span class="mini-kpi-val" id="bcast-kpi-push">0</span>
-            <span class="mini-kpi-sub">Receive instant OS lockscreen alerts</span>
+            <span class="mini-kpi-sub">Receive instant phone lockscreen alerts</span>
           </article>
-          <article class="mini-kpi surface-card accent-top-cyan">
+          <article class="mini-kpi surface-card">
             <span class="mini-kpi-lbl">Official Alerts Dispatched</span>
             <span class="mini-kpi-val" id="bcast-kpi-sent">0</span>
             <span class="mini-kpi-sub">Logged in <code>public.official_broadcasts</code></span>
@@ -1015,18 +1056,18 @@
         <div class="broadcast-grid">
           <div class="card surface-card">
             <div>
-              <span class="section-tag tag-violet">Global Official Alert</span>
-              <h3 class="card-title">Broadcast to Every Penguin Member at Once</h3>
+              <span class="section-tag tag-violet">Penguin Official Chat</span>
+              <h3 class="card-title">Broadcast to Every Member at Once</h3>
               <p class="card-sub">
-                Delivers an official verified Penguin message directly into every member&rsquo;s <strong>Penguin Official Notifications</strong> chat and optionally dispatches real-time phone push alerts.
+                Delivers a verified message directly into every member&rsquo;s <strong>Penguin Official Notifications</strong> chat and optionally sends instant phone push alerts.
               </p>
             </div>
 
             <div class="bcast-templates" id="bcast-templates">
-              <button type="button" class="bcast-tpl-btn" data-tpl="update">🚀 New Update Live</button>
-              <button type="button" class="bcast-tpl-btn" data-tpl="maintenance">🛠️ Maintenance Notice</button>
-              <button type="button" class="bcast-tpl-btn" data-tpl="community">🐧 Community Note</button>
-              <button type="button" class="bcast-tpl-btn" data-tpl="safety">🛡️ Safety Reminder</button>
+              <button type="button" class="bcast-tpl-btn" data-tpl="update">New Update Live</button>
+              <button type="button" class="bcast-tpl-btn" data-tpl="maintenance">Maintenance Notice</button>
+              <button type="button" class="bcast-tpl-btn" data-tpl="community">Community Note</button>
+              <button type="button" class="bcast-tpl-btn" data-tpl="safety">Safety Reminder</button>
             </div>
 
             <form id="bcast-form" class="bcast-form">
@@ -1041,7 +1082,7 @@
                   type="text"
                   maxlength="140"
                   required
-                  placeholder="e.g. New Penguin Alpha Update Available! 🐧"
+                  placeholder="e.g. New Penguin Alpha Update Available!"
                 />
               </div>
 
@@ -1055,7 +1096,7 @@
                   class="bcast-textarea"
                   maxlength="2000"
                   required
-                  placeholder="Write the official update, tip, or announcement that every Penguin member should receive…"
+                  placeholder="Write the official update, tip, or announcement that every Penguin member should receive&hellip;"
                 ></textarea>
               </div>
 
@@ -1064,14 +1105,14 @@
                 <div>
                   <div class="bcast-toggle-title">Also send instant phone Push Notifications (FCM)</div>
                   <div class="bcast-toggle-sub">
-                    Every member always receives this inside their in-app Penguin Official Chat. Keep checked to also buzz active phones right away.
+                    Every member receives this inside their in-app Penguin Official Chat. Keep checked to also buzz active phones immediately.
                   </div>
                 </div>
               </label>
 
               <div id="bcast-status" class="bcast-status-box hidden" role="status"></div>
 
-              <button type="submit" id="bcast-submit" class="btn btn-primary btn-block">
+              <button type="submit" id="bcast-submit" class="btn btn-plum btn-block">
                 <span class="btn-label">Broadcast Official Alert to Everyone</span>
                 <span class="btn-spinner hidden" aria-hidden="true"></span>
               </button>
@@ -1080,9 +1121,9 @@
 
           <div class="card surface-card">
             <div>
-              <span class="section-tag tag-emerald">Live Device Preview</span>
-              <h3 class="card-title">In-App Penguin Official Chat Preview</h3>
-              <p class="card-sub">How this alert renders inside every user&rsquo;s verified Penguin chat</p>
+              <span class="section-tag tag-emerald">In-App Preview</span>
+              <h3 class="card-title">Penguin Official Chat Preview</h3>
+              <p class="card-sub">How this message appears inside every member&rsquo;s verified Penguin thread</p>
             </div>
 
             <div class="phone-preview-shell">
@@ -1091,14 +1132,14 @@
                 <div>
                   <div class="phone-preview-name">
                     <span>Penguin</span>
-                    <span class="phone-preview-verified" title="Verified Official">✓</span>
+                    <span class="phone-preview-verified" title="Verified Official">&#10003;</span>
                   </div>
                   <div class="phone-preview-sub">Official notifications</div>
                 </div>
               </div>
 
               <div class="phone-preview-bubble">
-                <div class="phone-preview-btitle" id="bcast-preview-title">Penguin Official Alert 🐧</div>
+                <div class="phone-preview-btitle" id="bcast-preview-title">Penguin Official Alert</div>
                 <div class="phone-preview-bbody" id="bcast-preview-body">Your official announcement will appear here inside every member's Penguin Official Notifications feed, along with an unread badge in Chats.</div>
                 <div class="phone-preview-btime" id="bcast-preview-time">Just now</div>
               </div>
@@ -1106,11 +1147,11 @@
           </div>
         </div>
 
-        <div class="card surface-card" style="margin-top:18px">
+        <div class="card surface-card">
           <div class="toolbar">
             <div>
               <h3 class="card-title">Official Broadcast History</h3>
-              <p class="card-sub">Audit log of global alerts sent to all Penguin members</p>
+              <p class="card-sub">Audit log of global announcements sent to all Penguin members</p>
             </div>
           </div>
 
@@ -1133,35 +1174,49 @@
     </div>
   </div>
 
-  <!-- User Detail Slide-Over Intelligence Drawer -->
+  <!-- Member Account Slide-Over Frosted Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="user-drawer" class="drawer surface-card hidden" aria-hidden="true">
+  <aside id="user-drawer" class="drawer hidden" aria-hidden="true">
     <div class="drawer-head">
       <div>
         <span class="section-tag tag-violet">Member Account</span>
         <h3 class="card-title">Account Overview</h3>
       </div>
       <button type="button" id="close-drawer" class="icon-btn" aria-label="Close drawer">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
 
+  <!-- Quick-Find Command Palette Modal (⌘K / Ctrl+K) -->
+  <div id="cmd-modal" class="eis-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quick search modules and members">
+    <div class="eis-modal-card cmd-modal-card">
+      <div class="cmd-input-wrap">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cmd-input" type="search" placeholder="Jump to module, run action, or search member&hellip;" autocomplete="off" />
+        <button type="button" id="close-cmd-modal" class="icon-btn" style="width:26px;height:26px" aria-label="Close quick find">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
   <!-- Change Admin Password Modal -->
   <div id="password-modal" class="eis-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
-    <div class="eis-modal-card surface-card">
+    <div class="eis-modal-card">
       <div class="drawer-head">
         <div>
           <span class="section-tag tag-violet">Admin Security</span>
-          <h3 id="pwd-modal-title" class="card-title">Change EIS Admin Password</h3>
+          <h3 id="pwd-modal-title" class="card-title">Change Admin Password</h3>
         </div>
         <button type="button" id="close-password-modal" class="icon-btn" aria-label="Close modal">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <form id="change-password-form" class="auth-form" style="margin-top:14px">
-        <p class="muted">Updates your Supabase Auth password immediately without requiring an email link. Existing mobile sessions stay signed in.</p>
+        <p class="muted">Updates your Supabase Auth password immediately without requiring an email link.</p>
         <label class="field">
           <span class="field-label">New Password</span>
           <input id="new-admin-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Minimum 8 characters" />
@@ -1178,16 +1233,16 @@
     </div>
   </div>
 
-  <!-- Direct Official Penguin Message Modal (Single User) -->
+  <!-- Direct Official Penguin Message Modal (Single Member) -->
   <div id="direct-msg-modal" class="eis-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dmsg-modal-title">
-    <div class="eis-modal-card surface-card">
+    <div class="eis-modal-card">
       <div class="drawer-head">
         <div>
           <span class="section-tag tag-violet">Penguin Official Chat</span>
           <h3 id="dmsg-modal-title" class="card-title">Send Official Message</h3>
         </div>
         <button type="button" id="close-direct-msg-modal" class="icon-btn" aria-label="Close modal">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <form id="direct-msg-form" class="auth-form" style="margin-top:14px">
@@ -1195,11 +1250,11 @@
         <div class="muted">Recipient: <strong id="dmsg-target-label" style="color:var(--text)">Member</strong></div>
         <label class="field">
           <span class="field-label">Title</span>
-          <input id="dmsg-title" type="text" maxlength="140" required placeholder="e.g. Notice from Penguin Team 🐧" />
+          <input id="dmsg-title" type="text" maxlength="140" required placeholder="e.g. Notice from Penguin Team" />
         </label>
         <label class="field">
           <span class="field-label">Official Message</span>
-          <textarea id="dmsg-body" class="bcast-textarea" style="min-height:96px" maxlength="2000" required placeholder="Write the verified Penguin Official message for this member…"></textarea>
+          <textarea id="dmsg-body" class="bcast-textarea" style="min-height:96px" maxlength="2000" required placeholder="Write the verified Penguin Official message for this member&hellip;"></textarea>
         </label>
         <label class="bcast-toggle-box">
           <input id="dmsg-send-push" type="checkbox" checked />
@@ -1209,7 +1264,7 @@
           </div>
         </label>
         <div id="dmsg-status" class="bcast-status-box hidden" role="status"></div>
-        <button type="submit" id="dmsg-submit-btn" class="btn btn-primary btn-block">
+        <button type="submit" id="dmsg-submit-btn" class="btn btn-plum btn-block">
           <span class="btn-label">Send via Penguin Official</span>
         </button>
       </form>
