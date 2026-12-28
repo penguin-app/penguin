@@ -1,14 +1,9 @@
 /* ==========================================================================
-   Penguin EIS — Spatial Frosted-Glass Executive Studio Controller
-   - Preserves Supabase Auth admin JWT gate & RLS enforcement
-   - Parallel RPC telemetry: `eis_get_overview`, `eis_get_insights`,
-     `eis_get_broadcast_history`
-   - Triage & Official Comms RPCs: `eis_update_report_status`,
-     `eis_update_bug_status`, `eis_broadcast_official_message`,
-     `eis_send_official_message_to_user`
-   - Live Infrastructure Probes: `/functions/v1/health` & `/functions/v1/download-apk?meta=1`
-   - Functional ⌘K / Ctrl+K Quick-Find Command Palette
-   - Dual Spatial Glass Modes: Studio Glass (default) & Midnight Glass
+   Penguin EIS — Luxurious Royal Purple Liquid-Glass Application Controller
+   - Restores original 6-KPI Overview, Executive Launch Signals & Retention Gauge
+   - Auto-expanding liquid-glass drawer + real-time cursor-proximity refractive
+     icon dock magnification (`initLiquidGlassPhysics`)
+   - All 7 modules, RPCs, live backend probes, ⌘K search, and modals verified
    ========================================================================== */
 
 (() => {
@@ -20,42 +15,42 @@
 
   const IS_DEMO_PREVIEW = new URLSearchParams(window.location.search).get('demo') === '1';
 
-  /* Cohesive Muted Studio Palette (Zero Neon Rainbow) */
+  /* Luxurious Penguin Purple Chart Spectrum (Cohesive Amethyst, Orchid & Iris) */
   const GENDER_COLORS = {
-    Female: '#8d4362',
-    Male: '#355e7d',
-    'Non-binary': '#246b66',
-    Other: '#7a6370',
-    Unspecified: '#a86224',
+    Female: '#a855f7',
+    Male: '#7c3aed',
+    'Non-binary': '#818cf8',
+    Other: '#c084fc',
+    Unspecified: '#c4b5fd',
   };
 
-  const STUDIO_BAR_PALETTE = [
-    '#6e2b46',
-    '#8d4362',
-    '#355e7d',
-    '#246b66',
-    '#a86224',
-    '#5e4955',
-    '#9c5c6e',
+  const PURPLE_BAR_PALETTE = [
+    '#7c3aed',
+    '#9333ea',
+    '#6d28d9',
+    '#a855f7',
+    '#818cf8',
+    '#c084fc',
+    '#5b21b6',
   ];
 
   const DOW_NAMES = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const DOW_FULL = ['', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
 
   const TAB_TITLES = {
-    overview: 'Overview',
-    users: 'Member Directory',
-    bugs: 'Releases & Tester QA',
-    reports: 'Moderation & Trust',
-    deletions: 'Retention & Exits',
-    safety: 'System Health & Live Queue',
-    broadcast: 'Official Comms & Broadcast',
+    overview: 'Executive Overview',
+    users: 'Users & Cohort Directory',
+    bugs: 'Bug Reports & Alpha Releases',
+    reports: 'Moderation & Trust Queue',
+    deletions: 'Retention & Churn Analytics',
+    safety: 'Safety & Live Match Queue',
+    broadcast: 'Global Official Broadcast',
   };
 
   let sb = null;
   const state = {
     isDemo: IS_DEMO_PREVIEW,
-    theme: document.documentElement.getAttribute('data-theme') === 'midnight' ? 'midnight' : 'studio',
+    theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
     tab: 'overview',
     engagementMode: 'modes',
     data: null,
@@ -65,7 +60,6 @@
     user: null,
     refreshTimer: null,
     loading: false,
-    lastSyncedLabel: '',
     filters: {
       usersSearch: '',
       usersGender: 'all',
@@ -78,7 +72,6 @@
       reportsStatus: 'all',
       deletionsSearch: '',
       deletionsGender: 'all',
-      blocksSearch: '',
     },
   };
 
@@ -95,7 +88,69 @@
   const asArray = (v) => (Array.isArray(v) ? v : []);
 
   /* ------------------------------------------------------------------------
-     Formatting, Escaping & Tactile SVG Helpers
+     Fluid Liquid-Glass Refraction & Proximity Zoom Icon Physics
+     ------------------------------------------------------------------------ */
+  function initLiquidGlassPhysics() {
+    const sidebar = $('sidebar');
+    if (sidebar) {
+      const dockLenses = Array.from(sidebar.querySelectorAll('[data-dock-lens]'));
+
+      sidebar.addEventListener('pointermove', (e) => {
+        const cy = e.clientY;
+        const cx = e.clientX;
+
+        for (const lens of dockLenses) {
+          const rect = lens.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+
+          // Local cursor refraction angle inside the glass lens
+          const relX = Math.max(8, Math.min(92, ((cx - rect.left) / rect.width) * 100));
+          const relY = Math.max(8, Math.min(92, ((cy - rect.top) / rect.height) * 100));
+          lens.style.setProperty('--ix', `${relX.toFixed(1)}%`);
+          lens.style.setProperty('--iy', `${relY.toFixed(1)}%`);
+
+          // Smooth Gaussian proximity zoom (macOS / liquid-glass dock magnification)
+          const centerY = rect.top + rect.height / 2;
+          const distY = Math.abs(cy - centerY);
+          const radius = 92;
+          let scale = 1;
+          if (distY < radius) {
+            const falloff = Math.cos((distY / radius) * (Math.PI / 2));
+            scale = 1 + 0.28 * (falloff * falloff);
+          }
+          lens.style.setProperty('--iscale', scale.toFixed(3));
+        }
+      });
+
+      sidebar.addEventListener('pointerleave', () => {
+        for (const lens of dockLenses) {
+          lens.style.setProperty('--iscale', '1');
+          lens.style.setProperty('--ix', '30%');
+          lens.style.setProperty('--iy', '25%');
+        }
+      });
+    }
+
+    // Specular cursor refraction across KPI cards & standalone glass icon lenses
+    document.querySelectorAll('.kpi-card').forEach((card) => {
+      const lens = card.querySelector('.glass-icon-lens');
+      if (!lens) return;
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const relX = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+        const relY = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+        lens.style.setProperty('--ix', `${relX.toFixed(1)}%`);
+        lens.style.setProperty('--iy', `${relY.toFixed(1)}%`);
+      });
+      card.addEventListener('pointerleave', () => {
+        lens.style.setProperty('--ix', '30%');
+        lens.style.setProperty('--iy', '25%');
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Formatting, Escaping & Visual Micro-Components
      ------------------------------------------------------------------------ */
   function escapeHtml(val) {
     if (val === null || val === undefined) return '';
@@ -163,47 +218,7 @@
     return `${h12}:00 ${period}`;
   }
 
-  function getGreetingTitle() {
-    const h = new Date().getHours();
-    const salutation = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-    const rawEmail = state.user?.email || 'sergiobrey7@gmail.com';
-    const handle = rawEmail.split('@')[0] || 'Admin';
-    const cleanName = handle.toLowerCase().startsWith('sergio')
-      ? 'Sergio'
-      : handle.charAt(0).toUpperCase() + handle.slice(1).replace(/[0-9_.-]+/g, '');
-    return `${salutation}, ${cleanName || 'Admin'}`;
-  }
-
-  function updateHeaderCopy() {
-    const titleEl = $('view-title');
-    if (titleEl) {
-      titleEl.textContent =
-        state.tab === 'overview' ? getGreetingTitle() : TAB_TITLES[state.tab] || 'Penguin EIS';
-    }
-
-    const syncEl = $('sync-status');
-    if (!syncEl) return;
-
-    const now = new Date();
-    const datePrefix = now.toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-    });
-
-    const openReports = Number(state.data?.kpis?.open_reports || 0);
-    const newBugs = Number(state.insights?.bug_counts?.new_count || 0);
-    const attentionTotal = openReports + newBugs;
-    const attentionStr =
-      attentionTotal === 0
-        ? '0 items need attention'
-        : `${attentionTotal} ${attentionTotal === 1 ? 'item needs' : 'items need'} your attention`;
-
-    const suffix = state.lastSyncedLabel ? ` · ${state.lastSyncedLabel}` : '';
-    syncEl.textContent = `${datePrefix} · ${attentionStr}${suffix}`;
-  }
-
-  function animateValue(el, target, { suffix = '', decimals = 0, duration = 420 } = {}) {
+  function animateValue(el, target, { suffix = '', decimals = 0, duration = 450 } = {}) {
     if (!el) return;
     const end = Number(target ?? 0);
     if (!Number.isFinite(end)) {
@@ -234,8 +249,8 @@
   function renderSparklineSvg(values, stroke, gradId) {
     const pts = asArray(values).map((v) => Math.max(0, Number(v || 0)));
     const safePts = pts.length >= 2 ? pts : [0, 0, 0, 0];
-    const w = 88;
-    const h = 34;
+    const w = 96;
+    const h = 38;
     const pad = 4;
     const max = Math.max(1, ...safePts);
     const stepX = (w - pad * 2) / (safePts.length - 1);
@@ -254,66 +269,43 @@
       <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.28"/>
+            <stop offset="0%" stop-color="${stroke}" stop-opacity="0.36"/>
             <stop offset="100%" stop-color="${stroke}" stop-opacity="0"/>
           </linearGradient>
         </defs>
         <path d="${areaD}" fill="url(#${gradId})"/>
-        <path d="${lineD}" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${lineD}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${last[0]}" cy="${last[1]}" r="2.8" fill="${stroke}"/>
       </svg>`;
   }
 
   function renderProgressRingSvg(pct, stroke) {
     const clamped = Math.max(0, Math.min(100, Number(pct || 0)));
-    const r = 17;
+    const r = 19;
     const c = 2 * Math.PI * r;
     const offset = (c - (clamped / 100) * c).toFixed(2);
     const trackColor =
-      state.theme === 'midnight' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(34, 22, 27, 0.09)';
+      state.theme === 'light' ? 'rgba(91, 33, 182, 0.12)' : 'rgba(196, 181, 253, 0.16)';
 
     return `
-      <svg viewBox="0 0 44 44" width="44" height="44">
-        <circle cx="22" cy="22" r="${r}" fill="none" stroke="${trackColor}" stroke-width="4"/>
+      <svg viewBox="0 0 48 48" width="48" height="48">
+        <circle cx="24" cy="24" r="${r}" fill="none" stroke="${trackColor}" stroke-width="4.5"/>
         <circle
-          cx="22" cy="22" r="${r}"
+          cx="24" cy="24" r="${r}"
           fill="none"
           stroke="${stroke}"
-          stroke-width="4"
+          stroke-width="4.5"
           stroke-linecap="round"
           stroke-dasharray="${c.toFixed(2)}"
           stroke-dashoffset="${offset}"
-          transform="rotate(-90 22 22)"
+          transform="rotate(-90 24 24)"
         />
-        <text x="22" y="25.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor">${Math.round(clamped)}%</text>
-      </svg>`;
-  }
-
-  function renderSpotlightOrbitRingSvg(pct, label) {
-    const clamped = Math.max(0, Math.min(100, Number(pct || 0)));
-    const r = 58;
-    const c = 2 * Math.PI * r;
-    const offset = (c - (clamped / 100) * c).toFixed(2);
-
-    return `
-      <svg viewBox="0 0 148 148" width="148" height="148">
-        <circle cx="74" cy="74" r="${r}" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)" stroke-width="9"/>
-        <circle
-          cx="74" cy="74" r="${r}"
-          fill="none"
-          stroke="#ffffff"
-          stroke-width="9"
-          stroke-linecap="round"
-          stroke-dasharray="${c.toFixed(2)}"
-          stroke-dashoffset="${offset}"
-          transform="rotate(-90 74 74)"
-        />
-        <text x="74" y="73" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="25" font-weight="800" fill="#ffffff">${Math.round(clamped)}%</text>
-        <text x="74" y="91" text-anchor="middle" font-size="10.5" font-weight="600" fill="rgba(255,255,255,0.72)">${escapeHtml(label)}</text>
+        <text x="24" y="27.5" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">${Math.round(clamped)}%</text>
       </svg>`;
   }
 
   function genderColor(label) {
-    return GENDER_COLORS[label] || '#355e7d';
+    return GENDER_COLORS[label] || '#818cf8';
   }
 
   function genderBadgeHtml(gender) {
@@ -335,7 +327,7 @@
       case 'open':
         return '<span class="chip chip-amber">Open Review</span>';
       case 'reviewed':
-        return '<span class="chip chip-cyan">Reviewed</span>';
+        return '<span class="chip chip-violet">Reviewed</span>';
       case 'action_taken':
         return '<span class="chip chip-rose">Action Taken</span>';
       case 'dismissed':
@@ -403,20 +395,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     Theme Management (Studio Glass <-> Midnight Glass)
+     Theme Management (Royal Purple Dark <-> Crystal Lavender Light)
      ------------------------------------------------------------------------ */
   function syncThemeLabel() {
     const lbl = $('theme-toggle-label');
     if (lbl) {
-      lbl.textContent = state.theme === 'studio' ? 'Midnight' : 'Studio';
+      lbl.textContent = state.theme === 'dark' ? 'Crystal Light' : 'Royal Purple';
     }
   }
 
   function toggleTheme() {
-    state.theme = state.theme === 'studio' ? 'midnight' : 'studio';
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', state.theme);
     try {
-      localStorage.setItem('penguin_eis_glass_mode', state.theme);
+      localStorage.setItem('penguin_eis_purple_theme', state.theme);
     } catch (_) {}
     syncThemeLabel();
     if (state.data) {
@@ -513,7 +505,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Preview Dataset (`?demo=1` ONLY)
+     Demo Preview Dataset (Strictly used ONLY when `?demo=1`)
      ------------------------------------------------------------------------ */
   function createDemoDataset() {
     const now = Date.now();
@@ -624,7 +616,7 @@
         messages_24h: 318,
         total_calls: 37,
         total_voice_minutes: 146.5,
-        active_queue: 3,
+        active_queue: 4,
       },
       gender_breakdown: [
         { gender: 'Male', count: 25, pct: 52.1, online_count: 4 },
@@ -655,15 +647,15 @@
         { category: 'Revealed Friends', count: 15 },
       ],
       report_reasons: [
-        { reason: 'Spam or external link', count: 2 },
-        { reason: 'Rude language in anonymous room', count: 1 },
+        { reason: 'Spam or off-platform solicitation', count: 2 },
+        { reason: 'Rude language during anonymous chat', count: 1 },
       ],
       users,
       reports: [
         {
           id: 'rep-demo-1',
           status: 'open',
-          reason: 'Spam or external link pasted repeatedly in anonymous chat.',
+          reason: 'Spam or off-platform solicitation — pasting external link repeatedly.',
           admin_notes: '',
           created_at: hrs(2.4),
           reviewed_at: null,
@@ -680,9 +672,9 @@
         {
           id: 'rep-demo-2',
           status: 'open',
-          reason: 'Rude language after anonymous exit choice.',
+          reason: 'Rude language during anonymous chat.',
           admin_notes: '',
-          created_at: hrs(8.2),
+          created_at: hrs(9.5),
           reviewed_at: null,
           reporter_id: users[2].id,
           reporter_name: 'Amina Nakato',
@@ -730,7 +722,7 @@
         active: { dau: 21, wau: 36, mau: 45, total: 48, stickiness_pct: 46.7 },
         app_versions: [
           { version: '1.0.6', build: 2007, users: 36, last_seen: hrs(0.05) },
-          { version: '1.0.5', build: 2005, users: 9, last_seen: hrs(3.1) },
+          { version: '1.0.5', build: 2005, users: 9, last_seen: hrs(2.1) },
           { version: 'Unknown (pre-updater)', build: null, users: 3, last_seen: null },
         ],
         devices: [
@@ -753,7 +745,7 @@
           {
             id: 'bug-demo-1',
             category: 'idea',
-            message: 'Love the new faint daily ring around friend avatars — super clean!',
+            message: 'Subtle faint purple ring around friend avatars looks super clean in v1.0.6!',
             status: 'new',
             admin_notes: '',
             created_at: hrs(2.2),
@@ -799,12 +791,11 @@
     const email = user?.email || 'sergiobrey7@gmail.com';
     $('admin-email').textContent = email;
     $('admin-avatar').textContent = email.slice(0, 1).toUpperCase();
-    $('admin-role-label').textContent = state.isDemo ? 'Preview Mode' : 'Super Admin';
+    $('admin-role-label').textContent = state.isDemo ? 'Demo Preview' : 'Super Admin';
     $('demo-banner').classList.toggle('hidden', !state.isDemo);
     $('demo-pill-inline').classList.toggle('hidden', !state.isDemo);
     $('auth-view').classList.add('hidden');
     $('app-view').classList.remove('hidden');
-    updateHeaderCopy();
   }
 
   function enterDemoMode() {
@@ -819,8 +810,8 @@
         {
           id: 'bcast-demo-1',
           admin_email: 'sergiobrey7@gmail.com',
-          title: 'Penguin v1.0.6-alpha Live',
-          body: 'Automatic frosted in-app updates, crisp voice recorder cancel/re-record, and smoother friend chats are now live.',
+          title: 'Penguin Alpha v1.0.6 Live',
+          body: 'Automatic frosted in-app updates, crisp voice recorder cancel/re-record, and smoother 120Hz chat physics are live.',
           recipients_count: 48,
           push_tokens_count: 39,
           push_sent_count: 39,
@@ -828,8 +819,8 @@
         },
       ],
     };
-    state.lastSyncedLabel = 'Preview dataset';
     showAppScreen({ email: 'sergiobrey7@gmail.com', demo: true });
+    $('sync-status').textContent = 'Demo Preview Mode · Sample Alpha Telemetry';
     renderAll();
     probeBackendHealth(true);
   }
@@ -864,7 +855,7 @@
     const spn = btn.querySelector('.btn-spinner');
 
     btn.disabled = true;
-    lbl.textContent = 'Verifying…';
+    lbl.textContent = 'Verifying credentials…';
     spn.classList.remove('hidden');
 
     try {
@@ -883,19 +874,19 @@
       await loadDashboard(false);
       probeBackendHealth(true);
       startAutoRefresh();
-      showToast('Welcome back to Penguin EIS');
+      showToast('Signed in to Penguin EIS Command Center');
     } catch (err) {
       const rawMsg = err?.message || 'Unable to sign in. Please check your credentials.';
       if (/invalid login credentials/i.test(rawMsg)) {
         showAuthAlert(
-          `Incorrect password for ${email}. Enter your admin password or click "Send recovery email" below.`
+          `Incorrect password for ${email}. Enter your Penguin admin password or click "Send recovery email to this address" below.`
         );
       } else {
         showAuthAlert(rawMsg);
       }
     } finally {
       btn.disabled = false;
-      lbl.textContent = 'Sign In to Studio';
+      lbl.textContent = 'Launch EIS Command Center';
       spn.classList.add('hidden');
     }
   }
@@ -915,7 +906,7 @@
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: resetUrl });
       if (error) throw error;
       showAuthAlert(
-        `Recovery email sent to ${email}. Check inbox & spam, then click "Have a reset code? →" to set a new password.`,
+        `Recovery email requested for ${email}! Check your inbox & spam folder, then click "Have a reset code? →" below.`,
         true
       );
     } catch (err) {
@@ -942,7 +933,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Parallel RPC Telemetry Fetching
+     Parallel RPC Fetching (`eis_get_overview`, `eis_get_insights`, `eis_get_broadcast_history`)
      ------------------------------------------------------------------------ */
   async function loadDashboard(silent = false) {
     if (state.isDemo) {
@@ -989,16 +980,19 @@
         };
       }
 
+      renderAll();
+
       const syncedAt = new Date().toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
+        second: '2-digit',
       });
-      state.lastSyncedLabel = `Synced ${syncedAt}`;
-      renderAll();
+      $('sync-status').textContent = state.insightsDegraded
+        ? `Synced live (overview mode) · ${syncedAt}`
+        : `Synced live · ${syncedAt}`;
     } catch (err) {
       console.error('EIS load error:', err);
-      state.lastSyncedLabel = 'Sync error';
-      updateHeaderCopy();
+      $('sync-status').textContent = 'Sync failed — check admin session';
       if (!silent) {
         showToast(err?.message || 'Failed to load EIS telemetry', true);
       }
@@ -1071,7 +1065,7 @@
         const meta = await aRes.value.json().catch(() => ({}));
         const mb = meta.size ? `${(Number(meta.size) / (1024 * 1024)).toFixed(1)} MB` : 'Direct stream';
         if (apkStatusEl) {
-          apkStatusEl.className = 'chip chip-emerald';
+          apkStatusEl.className = 'chip chip-violet';
           apkStatusEl.textContent = meta.tag_name || 'Online';
         }
         if (apkMetaEl) {
@@ -1099,11 +1093,9 @@
     const d = state.data;
     const ins = state.insights || buildFallbackInsightsFromOverview(d);
 
-    updateHeaderCopy();
-
     $('nav-badge-users').textContent = fmtNumber(d.kpis.total_users);
     $('nav-badge-deletions').textContent = fmtNumber(d.kpis.deleted_total);
-    $('nav-badge-blocks').textContent = fmtNumber(d.kpis.active_queue || d.kpis.total_blocks || 0);
+    $('nav-badge-blocks').textContent = fmtNumber(d.kpis.total_blocks);
 
     const newBugs = Number(ins.bug_counts?.new_count || 0);
     const totalBugs = Number(ins.bug_counts?.total || 0);
@@ -1116,7 +1108,6 @@
     repBadge.textContent = fmtNumber(openRep);
     repBadge.classList.toggle('hidden', openRep === 0);
 
-    renderHeroSpotlightAndSchedule(d, ins);
     renderExecutiveSignals(d, ins);
     renderOverview(d, ins);
     renderUsersSection(d);
@@ -1128,7 +1119,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     V63 HERO SPOTLIGHT + TODAY'S SCHEDULE/PULSE BENTO
+     EXECUTIVE LAUNCH SIGNALS ENGINE (Original 5 Signals)
      ------------------------------------------------------------------------ */
   function isKnownApkVersion(v) {
     if (!v || !v.version) return false;
@@ -1197,155 +1188,6 @@
     };
   }
 
-  function renderHeroSpotlightAndSchedule(d, ins) {
-    const k = d.kpis || {};
-    const bc = ins.bug_counts || {};
-    const online = Number(k.online_now || 0);
-    const totalUsers = Number(k.total_users || 0);
-    const totalChats = Number(k.total_chats || 0);
-    const retPct = Number(k.retention_pct ?? 100);
-    const openReports = Number(k.open_reports || 0);
-    const newBugs = Number(bc.new_count || 0);
-    const attention = openReports + newBugs;
-
-    if ($('spot-live-pill-text')) {
-      $('spot-live-pill-text').textContent = `Penguin Alpha · ${fmtNumber(online)} online right now`;
-    }
-
-    if ($('spot-headline')) {
-      $('spot-headline').textContent =
-        attention > 0
-          ? `${fmtNumber(attention)} ${attention === 1 ? 'item needs' : 'items need'} your review today`
-          : 'Community pulse is steady across Penguin';
-    }
-
-    if ($('spot-summary')) {
-      $('spot-summary').textContent = `${fmtNumber(
-        k.total_messages
-      )} messages and ${fmtDecimal(
-        k.total_voice_minutes,
-        1
-      )} voice minutes exchanged across ${fmtNumber(totalChats)} rooms (${fmtNumber(
-        k.friend_chats
-      )} mutual friend unlocks).`;
-    }
-
-    if ($('spot-stat-users')) $('spot-stat-users').textContent = fmtNumber(totalUsers);
-    if ($('spot-stat-chats')) $('spot-stat-chats').textContent = fmtNumber(totalChats);
-    if ($('spot-stat-retention')) $('spot-stat-retention').textContent = `${Math.round(retPct)}%`;
-
-    if ($('spot-orbit-gauge')) {
-      $('spot-orbit-gauge').innerHTML = renderSpotlightOrbitRingSvg(retPct, 'retained');
-    }
-
-    // Orbiting member initial chips (up to 5 real member initials, zero private activity exposed)
-    const orbitEl = $('spot-orbit-chips');
-    if (orbitEl) {
-      const sampleInitials = asArray(d.users)
-        .slice(0, 5)
-        .map((u) => (u.display_name || u.email || 'P').trim().slice(0, 1).toUpperCase());
-      const slots = ['oc-1', 'oc-2', 'oc-3', 'oc-4', 'oc-5'];
-      orbitEl.innerHTML = sampleInitials
-        .map((ch, i) => `<span class="orbit-chip ${slots[i]}">${escapeHtml(ch)}</span>`)
-        .join('');
-    }
-
-    // Right Companion Card: Live Calendar + 7-day strip + 3 clickable operational slots
-    const now = new Date();
-    if ($('sched-day-num')) $('sched-day-num').textContent = String(now.getDate()).padStart(2, '0');
-    if ($('sched-day-name')) {
-      $('sched-day-name').textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
-    }
-    if ($('sched-month-sub')) {
-      $('sched-month-sub').textContent = `${now.toLocaleDateString('en-US', {
-        month: 'long',
-        year: 'numeric',
-      })} · Kampala EAT`;
-    }
-
-    const stripEl = $('sched-week-strip');
-    if (stripEl) {
-      const seriesMap = new Map(
-        asArray(d.daily_series).map((s) => [
-          String(s.day || ''),
-          Number(s.messages || 0) + Number(s.signups || 0),
-        ])
-      );
-      const jsDay = now.getDay(); // 0=Sun..6=Sat
-      const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
-      const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-      let stripHtml = '';
-      for (let i = 0; i < 7; i++) {
-        const dt = new Date(now);
-        dt.setDate(now.getDate() + mondayOffset + i);
-        const isoDay = dt.toISOString().slice(0, 10);
-        const isToday = dt.toDateString() === now.toDateString();
-        const hasAct = (seriesMap.get(isoDay) || 0) > 0;
-        stripHtml += `
-          <div class="week-cell ${isToday ? 'is-today' : ''}">
-            <span>${letters[i]}</span>
-            <strong>${dt.getDate()}</strong>
-            <span class="week-dot ${hasAct ? 'has-act' : ''}"></span>
-          </div>`;
-      }
-      stripEl.innerHTML = stripHtml;
-    }
-
-    const feedEl = $('sched-ops-feed');
-    if (feedEl) {
-      const sortedVers = sortVersionsDesc(ins.app_versions);
-      const topKnown = sortedVers.find(isKnownApkVersion);
-      const verLabel = topKnown ? formatVersionLabel(topKnown) : 'OTA Ready';
-      const peak = computePeakHeatmapWindow(ins.activity_heatmap);
-
-      feedEl.innerHTML = `
-        <button type="button" class="sched-item" data-sig-jump="reports">
-          <span class="sched-time">TRUST</span>
-          <span class="sched-bar"></span>
-          <div class="sched-info">
-            <div class="sched-title">Moderation Queue</div>
-            <div class="sched-sub">${
-              openReports > 0
-                ? `${fmtNumber(openReports)} open report(s) waiting`
-                : `All clear · ${fmtNumber(k.total_reports)} handled`
-            }</div>
-          </div>
-          <span class="chip ${openReports > 0 ? 'chip-rose' : 'chip-emerald'}">${
-            openReports > 0 ? 'Review' : 'Clear'
-          }</span>
-        </button>
-
-        <button type="button" class="sched-item" data-sig-jump="bugs">
-          <span class="sched-time">BUILD</span>
-          <span class="sched-bar"></span>
-          <div class="sched-info">
-            <div class="sched-title">Release ${escapeHtml(verLabel)}</div>
-            <div class="sched-sub">${
-              newBugs > 0
-                ? `${fmtNumber(newBugs)} new tester log(s) to triage`
-                : `${fmtNumber(bc.fixed)} fixed · 0 untriaged bugs`
-            }</div>
-          </div>
-          <span class="chip ${newBugs > 0 ? 'chip-amber' : 'chip-violet'}">QA</span>
-        </button>
-
-        <button type="button" class="sched-item" data-sig-scroll="heatmap-card">
-          <span class="sched-time">PULSE</span>
-          <span class="sched-bar"></span>
-          <div class="sched-info">
-            <div class="sched-title">${
-              peak ? `Peak: ${escapeHtml(peak.dayShort)} ${escapeHtml(peak.hourLabel)}` : 'Kampala 7×24 Heatmap'
-            }</div>
-            <div class="sched-sub">${fmtNumber(k.messages_24h)} messages in last 24h</div>
-          </div>
-          <span class="chip">EAT</span>
-        </button>`;
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     Operational Insights Strip
-     ------------------------------------------------------------------------ */
   function renderExecutiveSignals(d, ins) {
     const k = d.kpis || {};
     const bc = ins.bug_counts || {};
@@ -1359,50 +1201,78 @@
 
     const signals = [];
 
+    // 1. Triage
     if (crashes > 0 || newBugs > 0) {
       signals.push({
         badgeCls: 'badge-rose',
         badge: 'Action Needed',
-        title: `${fmtNumber(newBugs)} Untriaged Tester ${newBugs === 1 ? 'Log' : 'Logs'}`,
+        title: `${fmtNumber(newBugs)} Untriaged Tester ${newBugs === 1 ? 'Log' : 'Logs'}${
+          crashes > 0 ? ` (${fmtNumber(crashes)} Crash)` : ''
+        }`,
         body:
           crashes > 0
-            ? `${fmtNumber(crashes)} crash report(s) flagged by testers.`
-            : 'Review new tester bug and idea submissions in Releases & QA.',
-        cta: 'Open QA Queue →',
+            ? `Tester crash telemetry needs review before expanding Beta invites.${
+                openReports > 0 ? ` Plus ${openReports} open user report(s).` : ''
+              }`
+            : 'Review new Alpha tester bug & idea submissions to keep release velocity high.',
+        cta: 'Triage Bug Queue →',
         jump: 'bugs',
       });
     } else if (openReports > 0) {
       signals.push({
         badgeCls: 'badge-rose',
         badge: 'Action Needed',
-        title: `${fmtNumber(openReports)} Open Moderation ${openReports === 1 ? 'Report' : 'Reports'}`,
-        body: `${fmtNumber(k.unique_reported_users)} flagged account(s) awaiting moderation review.`,
-        cta: 'Review Reports →',
+        title: `${fmtNumber(openReports)} Open User ${openReports === 1 ? 'Report' : 'Reports'} Pending`,
+        body: `${fmtNumber(k.unique_reported_users)} distinct flagged account(s) waiting for admin moderation review.`,
+        cta: 'Open Moderation →',
         jump: 'reports',
       });
     } else {
       signals.push({
         badgeCls: 'badge-emerald',
         badge: 'Healthy',
-        title: 'Moderation & QA Clear',
-        body: `Zero open safety reports or untriaged crashes (${fmtNumber(k.total_reports)} total reports handled).`,
-        cta: 'View Moderation →',
-        jump: 'reports',
+        title: 'Zero Open Alerts or Crashes',
+        body: `Moderation and tester bug queues are clear (${fmtNumber(bc.fixed)} bugs fixed, ${fmtNumber(
+          k.total_reports
+        )} reports handled).`,
+        cta: 'Inspect QA Queue →',
+        jump: 'bugs',
       });
     }
 
+    // 2. Activation & Friend Reveal
+    const funnel = asArray(ins.funnel);
+    const fSignup = Number(funnel[0]?.count ?? totalUsers);
+    const fConvo = Number(funnel[2]?.count ?? 0);
+    const fFriend = Number(funnel[3]?.count ?? 0);
     const revealPct = Number(k.reveal_rate_pct || 0);
-    signals.push({
-      badgeCls: revealPct >= 10 ? 'badge-emerald' : 'badge-amber',
-      badge: revealPct >= 10 ? 'Healthy' : 'Opportunity',
-      title: `Mutual Friend Rate: ${fmtDecimal(revealPct, 1)}%`,
-      body: `${fmtNumber(k.friend_chats)} mutual friendships unlocked across ${fmtNumber(
-        k.total_chats
-      )} total chat rooms.`,
-      cta: 'Browse Members →',
-      jump: 'users',
-    });
 
+    if (fConvo > 0 && (fFriend === 0 || fFriend / fConvo < 0.25)) {
+      signals.push({
+        badgeCls: 'badge-amber',
+        badge: 'Opportunity',
+        title: `Friend Reveal Rate (${fmtDecimal(revealPct, 1)}%)`,
+        body: `${fmtNumber(k.total_chats)} rooms opened (${fmtNumber(
+          k.total_messages
+        )} msgs) with ${fmtNumber(k.friend_chats)} mutual friendships formed.`,
+        cta: 'Inspect Users →',
+        jump: 'users',
+      });
+    } else {
+      const friendRate = fSignup > 0 ? Math.round((fFriend / fSignup) * 100) : 0;
+      signals.push({
+        badgeCls: 'badge-emerald',
+        badge: 'Healthy',
+        title: `Healthy Funnel (${friendRate}% Signup → Friend)`,
+        body: `${fmtNumber(fConvo)} members chatted and ${fmtNumber(
+          fFriend
+        )} formed mutual friendships (${fmtDecimal(revealPct, 1)}% reveal).`,
+        cta: 'View Cohort →',
+        jump: 'users',
+      });
+    }
+
+    // 3. Match Liquidity
     const genders = asArray(d.gender_breakdown);
     const genderMix =
       genders.length > 0
@@ -1410,35 +1280,76 @@
             .slice(0, 2)
             .map((g) => `${g.gender} ${Math.round(Number(g.pct || 0))}%`)
             .join(' / ')
-        : 'Awaiting signups';
+        : 'No cohort data yet';
 
     signals.push({
       badgeCls: 'badge-violet',
       badge: 'Live Pool',
-      title: `${fmtNumber(onlineNow)} Online · ${fmtNumber(activeQueue)} Searching`,
-      body: `Cohort balance: ${genderMix} · ${fmtDecimal(act.stickiness_pct || 0, 1)}% DAU/MAU stickiness.`,
-      cta: 'System & Queue →',
+      title: `Match Liquidity (${fmtNumber(onlineNow)} Online · ${fmtNumber(activeQueue)} Queued)`,
+      body: `Split is ${genderMix} with ${fmtDecimal(
+        act.stickiness_pct || 0,
+        1
+      )}% DAU/MAU stickiness and ${fmtDecimal(k.retention_pct ?? 100, 1)}% retention.`,
+      cta: 'Live Match Queue →',
       jump: 'safety',
     });
 
+    // 4. APK Adoption
+    const sortedVers = sortVersionsDesc(ins.app_versions);
+    const knownVers = sortedVers.filter(isKnownApkVersion);
+    if (knownVers.length > 0) {
+      const latest = knownVers[0];
+      const latestUsers = Number(latest.users || 0);
+      const trackedUsers = sortedVers.reduce((acc, v) => acc + Number(v.users || 0), 0);
+      const denom = Math.max(totalUsers, trackedUsers, 1);
+      const latestPct = Math.round((latestUsers / denom) * 100);
+      const verTag = formatVersionLabel(latest);
+      signals.push({
+        badgeCls: 'badge-violet',
+        badge: 'Release Health',
+        title: `${verTag}: ${latestPct}% Adoption`,
+        body: `${fmtNumber(latestUsers)} of ${fmtNumber(denom)} devices running the latest APK build.`,
+        cta: 'APK Adoption →',
+        jump: 'bugs',
+      });
+    } else {
+      signals.push({
+        badgeCls: 'badge-violet',
+        badge: 'Release Health',
+        title: 'APK Build Telemetry Ready',
+        body: 'Version adoption bars populate automatically as testers launch builds with OTA heartbeats.',
+        cta: 'Open Releases →',
+        jump: 'bugs',
+      });
+    }
+
+    // 5. Peak Window
     const peak = computePeakHeatmapWindow(ins.activity_heatmap);
     signals.push({
       badgeCls: 'badge-cyan',
-      badge: 'Best Window',
-      title: peak ? `Peak: ${peak.dayShort} ${peak.hourLabel} EAT` : 'Official Comms Ready',
+      badge: 'Peak Window',
+      title: peak ? `Peak: ${peak.dayShort} ${peak.hourLabel} EAT` : 'Kampala Heatmap Armed',
       body: peak
-        ? `Strongest activity clusters ${peak.dayFull} ${peak.windowLabel} Kampala time.`
-        : 'Send verified updates to all members simultaneously via Official Comms.',
-      cta: 'Send Broadcast →',
-      jump: 'broadcast',
+        ? `Highest activity clusters ${peak.dayFull} ${peak.windowLabel} Kampala time (${fmtNumber(
+            peak.count
+          )} events).`
+        : '7×24 EAT hourly hotspots highlight your strongest community windows.',
+      cta: 'View Heatmap ↓',
+      scrollTo: 'heatmap-card',
     });
 
     const actionCount = signals.filter((s) => s.badge === 'Action Needed').length;
+    const oppCount = signals.filter((s) => s.badge === 'Opportunity').length;
     const summaryBadge = $('signals-summary-badge');
-    if (summaryBadge) {
-      summaryBadge.className = `badge-pill ${actionCount > 0 ? 'badge-rose' : 'badge-emerald'}`;
-      summaryBadge.textContent =
-        actionCount > 0 ? `${actionCount} Action Needed` : 'All Systems Healthy';
+    if (actionCount > 0) {
+      summaryBadge.className = 'badge-pill badge-rose';
+      summaryBadge.textContent = `${actionCount} Action Needed · ${oppCount} Opportunities`;
+    } else if (oppCount > 0) {
+      summaryBadge.className = 'badge-pill badge-violet';
+      summaryBadge.textContent = `0 Blockers · ${oppCount} Growth Opportunity`;
+    } else {
+      summaryBadge.className = 'badge-pill badge-emerald';
+      summaryBadge.textContent = 'All Launch Systems Healthy';
     }
 
     $('executive-signals-grid').innerHTML = signals
@@ -1448,7 +1359,7 @@
           <div>
             <span class="signal-badge ${s.badgeCls}">${escapeHtml(s.badge)}</span>
             <h4 class="signal-title">${escapeHtml(s.title)}</h4>
-            <p class="signal-body" style="margin-top:4px">${escapeHtml(s.body)}</p>
+            <p class="signal-body" style="margin-top:5px">${escapeHtml(s.body)}</p>
           </div>
           <button
             type="button"
@@ -1462,61 +1373,97 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 1: OVERVIEW KPIS, CHARTS & HEATMAP
+     TAB 1: ORIGINAL 6-KPI OVERVIEW, CHARTS, FUNNEL & HEATMAP
      ------------------------------------------------------------------------ */
   function renderOverview(d, ins) {
     const k = d.kpis || {};
     const act = ins.active || {};
+    const bc = ins.bug_counts || {};
     const series = asArray(d.daily_series);
     const last14 = series.slice(-14);
-    const sparkStroke = state.theme === 'midnight' ? '#d99ab4' : '#6e2b46';
 
-    // Card 1: Registered Members
+    // 1. Growth & Users
     animateValue($('kpi-total-users'), Number(k.total_users || 0));
-    $('kpi-new-7d').textContent = `+${fmtNumber(k.new_7d)} 7d`;
-    $('kpi-new-30d').textContent = `+${fmtNumber(k.new_30d)} in 30 days`;
+    $('kpi-new-7d').textContent = `+${fmtNumber(k.new_7d)} last 7d`;
+    $('kpi-new-30d').textContent = `+${fmtNumber(k.new_30d)} in 30d`;
     $('spark-signups').innerHTML = renderSparklineSvg(
       last14.map((s) => s.signups),
-      sparkStroke,
+      '#a855f7',
       'grad-spark-signups'
     );
 
-    // Card 2: Stickiness & Online
+    // 2. Active & Stickiness
     const stickiness = Number(act.stickiness_pct || 0);
     animateValue($('kpi-stickiness'), stickiness, { suffix: '%', decimals: 1 });
     $('kpi-dau-mau-line').textContent = `${fmtNumber(act.dau)} DAU · ${fmtNumber(
       act.wau
     )} WAU · ${fmtNumber(act.mau)} MAU`;
-    $('ring-stickiness').innerHTML = renderProgressRingSvg(
-      stickiness,
-      state.theme === 'midnight' ? '#8ce0c2' : '#1f7a5c'
-    );
-    $('kpi-online-now').textContent = `${fmtNumber(k.online_now)} online`;
+    $('ring-stickiness').innerHTML = renderProgressRingSvg(stickiness, '#8b5cf6');
+    $('kpi-online-now').textContent = `${fmtNumber(k.online_now)} online now`;
+    $('kpi-active-queue').textContent = `${fmtNumber(k.active_queue)} in queue`;
 
-    // Card 3: Messages & Talk Time (Velvet-Plum Accent Card -> crisp white wave)
+    // 3. Engagement & Voice
     animateValue($('kpi-total-messages'), Number(k.total_messages || 0));
-    $('kpi-messages-24h').textContent = `+${fmtNumber(k.messages_24h)} 24h`;
+    $('kpi-messages-24h').textContent = `${fmtNumber(k.messages_24h)} in 24h`;
     $('kpi-voice-summary').textContent = `${fmtDecimal(
       k.total_voice_minutes,
       1
     )}m voice · ${fmtNumber(k.total_calls)} calls`;
     $('spark-messages').innerHTML = renderSparklineSvg(
       last14.map((s) => s.messages),
-      '#ffffff',
+      '#c4b5fd',
       'grad-spark-msgs'
     );
 
-    // Card 4: Open Safety Reports & Friendships
-    const openRep = Number(k.open_reports || 0);
+    // 4. Friend Reveal Funnel
     const revealPct = Number(k.reveal_rate_pct || 0);
-    animateValue($('kpi-open-reports'), openRep);
+    animateValue($('kpi-reveal-rate'), revealPct, { suffix: '%', decimals: 1 });
     $('kpi-chats-breakdown').textContent = `${fmtNumber(k.friend_chats)} friend · ${fmtNumber(
       k.anon_chats
     )} anon`;
-    $('ring-reveal').innerHTML = renderProgressRingSvg(revealPct, sparkStroke);
+    $('ring-reveal').innerHTML = renderProgressRingSvg(revealPct, '#a855f7');
+    $('kpi-total-chats-pill').textContent = `${fmtNumber(k.total_chats)} total rooms`;
+    $('kpi-voice-chats-meta').textContent = `${fmtNumber(k.voice_chats)} voice rooms`;
+
+    // 5. Bug Reports & Release Health
+    const newBugs = Number(bc.new_count || 0);
+    const crashes = Number(bc.crashes || 0);
+    animateValue($('kpi-new-bugs'), newBugs);
+    $('kpi-crashes-line').textContent = `${fmtNumber(crashes)} crashes · ${fmtNumber(
+      bc.fixed
+    )} fixed`;
+    const sortedVers = sortVersionsDesc(ins.app_versions);
+    const knownVers = sortedVers.filter(isKnownApkVersion);
+    if (knownVers.length > 0) {
+      const topV = knownVers[0];
+      $('kpi-latest-apk-box').innerHTML = `
+        <span class="tech-tag">${escapeHtml(formatVersionLabel(topV))}</span>
+        <span class="muted" style="font-size:11px">${fmtNumber(topV.users)} testers</span>`;
+    } else {
+      $('kpi-latest-apk-box').innerHTML = `<span class="tech-tag">OTA Ready</span>`;
+    }
+    const bugPill = $('kpi-bugs-status-pill');
+    bugPill.textContent =
+      crashes > 0 ? `${crashes} crash alert` : newBugs > 0 ? 'Needs triage' : 'All triaged';
+    bugPill.className = `delta-pill ${newBugs > 0 || crashes > 0 ? 'pill-rose' : 'pill-emerald'}`;
+    $('kpi-bugs-total-meta').textContent = `${fmtNumber(bc.total)} total · +${fmtNumber(
+      bc.last_7d
+    )} 7d`;
+
+    // 6. Moderation & Retention
+    const openRep = Number(k.open_reports || 0);
+    const retPct = Number(k.retention_pct ?? 100);
+    animateValue($('kpi-open-reports'), openRep);
+    $('kpi-retention-sub').textContent = `${fmtDecimal(retPct, 1)}% retained · ${fmtNumber(
+      k.deleted_total
+    )} left`;
+    $('ring-retention').innerHTML = renderProgressRingSvg(retPct, '#c084fc');
     const repStatus = $('kpi-reports-status');
     repStatus.textContent = openRep > 0 ? 'Needs review' : 'Queue clear';
-    repStatus.className = `delta-pill ${openRep > 0 ? 'pill-rose' : 'pill-emerald'}`;
+    repStatus.className = `delta-pill ${openRep > 0 ? 'pill-amber' : 'pill-emerald'}`;
+    $('kpi-total-reports').textContent = `${fmtNumber(k.total_reports)} reports · ${fmtNumber(
+      k.total_blocks
+    )} blocks`;
 
     renderGrowthAreaChart(series);
     renderActivationFunnel(ins.funnel);
@@ -1527,19 +1474,16 @@
   }
 
   function chartThemeTokens() {
-    const isMid = state.theme === 'midnight';
+    const isLight = state.theme === 'light';
     return {
-      grid: isMid ? 'rgba(255, 255, 255, 0.07)' : 'rgba(34, 22, 27, 0.07)',
-      ticks: isMid ? '#a898a0' : '#6e5f66',
-      donutBorder: isMid ? '#221c23' : '#f6f0ed',
-      plumLine: isMid ? '#d988aa' : '#6e2b46',
-      slateLine: isMid ? '#8ab4d6' : '#355e7d',
-      roseLine: isMid ? '#e57a8e' : '#b4334b',
+      grid: isLight ? 'rgba(91, 33, 182, 0.07)' : 'rgba(196, 181, 253, 0.08)',
+      ticks: isLight ? '#5b4b82' : '#9d93bf',
+      donutBorder: isLight ? '#f4f0fe' : '#150d2a',
       tooltip: {
-        backgroundColor: '#1f171b',
-        titleColor: '#ffffff',
-        bodyColor: '#e9dfe3',
-        borderColor: 'rgba(255, 255, 255, 0.16)',
+        backgroundColor: '#120a24',
+        titleColor: '#f8f6ff',
+        bodyColor: '#ddd6fe',
+        borderColor: 'rgba(167, 139, 250, 0.42)',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 10,
@@ -1574,13 +1518,13 @@
     const messages = series.map((s) => Number(s.messages || 0));
     const deletions = series.map((s) => Number(s.deletions || 0));
 
-    const gradPlum = ctx.createLinearGradient(0, 0, 0, 260);
-    gradPlum.addColorStop(0, 'rgba(110, 43, 70, 0.30)');
-    gradPlum.addColorStop(1, 'rgba(110, 43, 70, 0.0)');
+    const gradViolet = ctx.createLinearGradient(0, 0, 0, 270);
+    gradViolet.addColorStop(0, 'rgba(124, 58, 237, 0.44)');
+    gradViolet.addColorStop(1, 'rgba(124, 58, 237, 0.0)');
 
-    const gradSlate = ctx.createLinearGradient(0, 0, 0, 260);
-    gradSlate.addColorStop(0, 'rgba(53, 94, 125, 0.22)');
-    gradSlate.addColorStop(1, 'rgba(53, 94, 125, 0.0)');
+    const gradLavender = ctx.createLinearGradient(0, 0, 0, 270);
+    gradLavender.addColorStop(0, 'rgba(196, 181, 253, 0.26)');
+    gradLavender.addColorStop(1, 'rgba(196, 181, 253, 0.0)');
 
     if (charts.growth) charts.growth.destroy();
     charts.growth = new Chart(ctx, {
@@ -1592,11 +1536,11 @@
             label: 'New Signups',
             data: signups,
             yAxisID: 'y',
-            borderColor: t.plumLine,
-            backgroundColor: gradPlum,
+            borderColor: '#8b5cf6',
+            backgroundColor: gradViolet,
             fill: true,
             tension: 0.38,
-            borderWidth: 2.4,
+            borderWidth: 2.6,
             pointRadius: 2,
             pointHoverRadius: 5,
           },
@@ -1604,24 +1548,25 @@
             label: 'Messages Sent',
             data: messages,
             yAxisID: 'y1',
-            borderColor: t.slateLine,
-            backgroundColor: gradSlate,
+            borderColor: '#c4b5fd',
+            backgroundColor: gradLavender,
             fill: true,
             tension: 0.38,
-            borderWidth: 2,
+            borderWidth: 2.1,
             pointRadius: 0,
             pointHoverRadius: 5,
           },
           {
-            label: 'Exited',
+            label: 'Deleted / Left',
             data: deletions,
             yAxisID: 'y',
-            borderColor: t.roseLine,
+            borderColor: '#fb7185',
             fill: false,
             tension: 0.35,
-            borderWidth: 1.8,
+            borderWidth: 1.9,
             borderDash: [5, 4],
             pointRadius: 2,
+            pointHoverRadius: 5,
           },
         ],
       },
@@ -1647,7 +1592,7 @@
             position: 'right',
             beginAtZero: true,
             grid: { drawOnChartArea: false },
-            ticks: { color: t.slateLine, precision: 0, font: { size: 11 } },
+            ticks: { color: '#c4b5fd', precision: 0, font: { size: 11 } },
           },
         },
       },
@@ -1668,7 +1613,12 @@
     const endToEnd = firstRaw > 0 ? Math.round((lastRaw / firstRaw) * 100) : 0;
     $('funnel-overall-badge').textContent = `${endToEnd}% Signup → Friend`;
 
-    const bars = ['#6e2b46', '#8d4362', '#355e7d', '#1f7a5c'];
+    const gradients = [
+      'linear-gradient(90deg, #6d28d9, #7c3aed)',
+      'linear-gradient(90deg, #7c3aed, #9333ea)',
+      'linear-gradient(90deg, #9333ea, #a855f7)',
+      'linear-gradient(90deg, #a855f7, #c4b5fd)',
+    ];
 
     container.innerHTML = stages
       .map((st, idx) => {
@@ -1681,14 +1631,14 @@
             : prevCount > 0
               ? `${Math.round((count / prevCount) * 100)}% step`
               : '0% step';
-        const color = bars[idx % bars.length];
+        const grad = gradients[idx % gradients.length];
         const barW = count > 0 ? Math.max(6, pctOfSignup) : 0;
 
         return `
           <div class="funnel-step">
             <div class="funnel-step-head">
               <div class="funnel-stage-name">
-                <span class="funnel-num-badge" style="background:${color}">${idx + 1}</span>
+                <span class="funnel-num-badge" style="background:${grad}">${idx + 1}</span>
                 <span>${escapeHtml(st.stage)}</span>
               </div>
               <div class="funnel-metrics">
@@ -1697,7 +1647,7 @@
               </div>
             </div>
             <div class="funnel-track">
-              <div class="funnel-fill" style="width:${barW}%;background:${color}"></div>
+              <div class="funnel-fill" style="width:${barW}%;background:${grad}"></div>
             </div>
           </div>`;
       })
@@ -1705,7 +1655,7 @@
   }
 
   function renderGenderChart(genders, totalUsers) {
-    $('gender-total-badge').textContent = `${fmtNumber(totalUsers)} members`;
+    $('gender-total-badge').textContent = `${fmtNumber(totalUsers)} users`;
     $('donut-center-num').textContent = fmtNumber(totalUsers);
 
     const rows = asArray(genders);
@@ -1742,16 +1692,16 @@
     charts.gender = new Chart(ctx, {
       type: 'doughnut',
       data: {
-        labels: hasData ? rows.map((g) => g.gender) : ['No members'],
+        labels: hasData ? rows.map((g) => g.gender) : ['No users'],
         datasets: [
           {
             data: hasData ? rows.map((g) => Number(g.count || 0)) : [1],
             backgroundColor: hasData
               ? rows.map((g) => genderColor(g.gender))
-              : ['rgba(120, 104, 111, 0.2)'],
+              : ['rgba(196, 181, 253, 0.2)'],
             borderColor: t.donutBorder,
             borderWidth: 3,
-            hoverOffset: 5,
+            hoverOffset: 6,
           },
         ],
       },
@@ -1779,9 +1729,9 @@
           {
             label: 'Members',
             data: rows.map((b) => Number(b.count || 0)),
-            backgroundColor: rows.map((_, i) => STUDIO_BAR_PALETTE[i % STUDIO_BAR_PALETTE.length]),
+            backgroundColor: rows.map((_, i) => PURPLE_BAR_PALETTE[i % PURPLE_BAR_PALETTE.length]),
             borderRadius: 8,
-            maxBarThickness: 36,
+            maxBarThickness: 38,
           },
         ],
       },
@@ -1800,27 +1750,27 @@
     const t = chartThemeTokens();
     let labels = [];
     let values = [];
-    let colors = STUDIO_BAR_PALETTE;
+    let colors = PURPLE_BAR_PALETTE;
 
     if (mode === 'modes') {
-      $('engagement-chart-title').textContent = 'Chat Categories';
-      $('engagement-chart-sub').textContent = 'Anonymous chats, voice rooms & revealed friends';
+      $('engagement-chart-title').textContent = 'Chat Room Categories';
+      $('engagement-chart-sub').textContent = 'Anonymous matches, voice rooms & revealed friends';
       const rows = asArray(d.chat_modes);
       labels = rows.map((x) => x.category);
       values = rows.map((x) => Number(x.count || 0));
     } else if (mode === 'types') {
-      $('engagement-chart-title').textContent = 'Message Formats';
-      $('engagement-chart-sub').textContent = 'Text, voice notes, images & call events';
+      $('engagement-chart-title').textContent = 'Message Media Formats';
+      $('engagement-chart-sub').textContent = 'Text, voice notes, images, and call events';
       const rows = asArray(d.message_types);
       labels = rows.map((x) => x.type);
       values = rows.map((x) => Number(x.count || 0));
     } else {
-      $('engagement-chart-title').textContent = '14-Day Message Volume';
+      $('engagement-chart-title').textContent = '14-Day Messaging Pulse';
       $('engagement-chart-sub').textContent = 'Daily messages exchanged across Penguin';
       const last14 = asArray(d.daily_series).slice(-14);
       labels = last14.map((x) => String(x.day || '').slice(5));
       values = last14.map((x) => Number(x.messages || 0));
-      colors = t.plumLine;
+      colors = '#8b5cf6';
     }
 
     const ctx = $('chart-engagement').getContext('2d');
@@ -1835,7 +1785,7 @@
             data: values,
             backgroundColor: colors,
             borderRadius: 8,
-            maxBarThickness: 36,
+            maxBarThickness: 38,
           },
         ],
       },
@@ -1870,8 +1820,8 @@
       ? `Peak: ${peak.dayShort} ${peak.hourLabel} EAT (${fmtNumber(peak.count)})`
       : 'Peak: Awaiting activity';
     $('heatmap-total-label').textContent = peak
-      ? `${fmtNumber(peak.totalEvents)} timestamped events (Kampala UTC+3)`
-      : 'Aggregate hourly density (Kampala UTC+3)';
+      ? `${fmtNumber(peak.totalEvents)} total timestamped events (Kampala UTC+3)`
+      : 'Hourly message & session density (Kampala UTC+3)';
 
     let html = '<div></div>';
     for (let h = 0; h < 24; h++) {
@@ -1900,7 +1850,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 2: MEMBERS DIRECTORY & DRAWER
+     TAB 2: USERS DIRECTORY & USER INTELLIGENCE DRAWER
      ------------------------------------------------------------------------ */
   function getFilteredUsers() {
     const all = asArray(state.data?.users);
@@ -1961,7 +1911,7 @@
 
     const tbody = $('users-tbody');
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-title">No matching members</div><div>Try clearing your search or status filter.</div></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-title">No matching users</div><div>Try clearing your search or status filter.</div></div></td></tr>`;
       return;
     }
 
@@ -2048,7 +1998,7 @@
           <div class="drawer-stat-val" style="font-size:14px">${fmtDate(u.created_at)}</div>
         </div>
         <div class="drawer-stat" style="grid-column: span 2">
-          <div class="drawer-stat-lbl">Safety Record</div>
+          <div class="drawer-stat-lbl">Safety Flags</div>
           <div class="drawer-stat-val" style="font-size:14.5px">${fmtNumber(
             u.reports_received
           )} received · ${fmtNumber(u.reports_filed)} filed</div>
@@ -2057,7 +2007,7 @@
 
       <button
         type="button"
-        class="btn btn-plum btn-block"
+        class="btn btn-primary btn-block"
         data-official-msg-uid="${escapeHtml(u.id)}"
         data-official-msg-name="${escapeHtml(u.display_name || u.email || 'Member')}"
       >
@@ -2072,10 +2022,12 @@
       </div>
 
       <div>
-        <div class="drawer-stat-lbl" style="margin-bottom:8px">Tester Feedback Logs (${userBugs.length})</div>
+        <div class="drawer-stat-lbl" style="margin-bottom:8px">Tester Bug &amp; Feedback Logs (${
+          userBugs.length
+        })</div>
         ${
           userBugs.length === 0
-            ? '<div class="muted">No bug or feedback submissions from this member.</div>'
+            ? '<div class="muted">No bug or feedback submissions from this tester.</div>'
             : `<div class="compact-list">${userBugs
                 .map(
                   (b) => `
@@ -2095,10 +2047,12 @@
       </div>
 
       <div>
-        <div class="drawer-stat-lbl" style="margin-bottom:8px">Moderation History (${userReports.length})</div>
+        <div class="drawer-stat-lbl" style="margin-bottom:8px">Moderation History (${
+          userReports.length
+        })</div>
         ${
           userReports.length === 0
-            ? '<div class="muted">No safety reports filed by or against this member.</div>'
+            ? '<div class="muted">No reports filed by or against this member.</div>'
             : `<div class="compact-list">${userReports
                 .map(
                   (r) => `
@@ -2131,7 +2085,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 3: RELEASES & TESTER QA
+     TAB 3: BUG REPORTS & ALPHA RELEASES
      ------------------------------------------------------------------------ */
   function getFilteredBugs() {
     const all = asArray(state.insights?.bug_reports);
@@ -2158,12 +2112,12 @@
     if (!d || !ins) return;
     const bc = ins.bug_counts || {};
     $('bug-kpi-new').textContent = fmtNumber(bc.new_count);
-    $('bug-kpi-7d').textContent = `${fmtNumber(bc.last_7d)} submitted last 7d`;
+    $('bug-kpi-7d').textContent = `${fmtNumber(bc.last_7d)} submitted in last 7d`;
     $('bug-kpi-crashes').textContent = fmtNumber(bc.crashes);
     $('bug-kpi-triaged').textContent = fmtNumber(bc.triaged);
     $('bug-kpi-wontfix').textContent = `${fmtNumber(bc.wont_fix)} marked won't fix`;
     $('bug-kpi-fixed').textContent = fmtNumber(bc.fixed);
-    $('bug-kpi-total').textContent = `${fmtNumber(bc.total)} total submissions`;
+    $('bug-kpi-total').textContent = `${fmtNumber(bc.total)} total tester submissions`;
 
     renderVersionAdoption(ins.app_versions, Number(d.kpis?.total_users || 0));
     renderDevicesChart(ins.devices);
@@ -2177,8 +2131,8 @@
       $('latest-version-pill').textContent = 'Latest: v1.0.6-alpha';
       listEl.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-title">No version heartbeats logged yet</div>
-          <div>As devices launch Penguin builds with version telemetry, adoption bars populate here automatically.</div>
+          <div class="empty-state-title">No APK version heartbeats yet</div>
+          <div>As Alpha testers open builds with version telemetry, adoption bars appear here automatically.</div>
         </div>`;
       return;
     }
@@ -2186,10 +2140,16 @@
     const latestKnown = sorted.find(isKnownApkVersion);
     $('latest-version-pill').textContent = latestKnown
       ? `Latest: ${formatVersionLabel(latestKnown)}`
-      : 'Latest: OTA Ready';
+      : 'Latest: Awaiting OTA APK';
 
     const trackedTotal = sorted.reduce((acc, v) => acc + Number(v.users || 0), 0);
     const denom = Math.max(totalUsers, trackedTotal, 1);
+    const barGrads = [
+      'linear-gradient(90deg, #7c3aed, #a855f7)',
+      'linear-gradient(90deg, #6d28d9, #818cf8)',
+      'linear-gradient(90deg, #9333ea, #c084fc)',
+      'linear-gradient(90deg, #64748b, #94a3b8)',
+    ];
 
     listEl.innerHTML = sorted
       .map((v, idx) => {
@@ -2197,13 +2157,13 @@
         const pct = Math.round((cnt / denom) * 100);
         const known = isKnownApkVersion(v);
         const isLatest = Boolean(latestKnown && v === latestKnown);
-        const color = !known
-          ? '#8f8087'
-          : STUDIO_BAR_PALETTE[idx % STUDIO_BAR_PALETTE.length];
+        const grad = !known
+          ? 'linear-gradient(90deg, #64748b, #94a3b8)'
+          : barGrads[idx % barGrads.length];
         const statusBadge = isLatest
           ? '<span class="chip chip-emerald">Latest Build</span>'
           : known
-            ? '<span class="chip chip-amber">Older APK</span>'
+            ? '<span class="chip chip-violet">Older APK</span>'
             : '<span class="chip">Pre-Updater</span>';
         const seenCopy = v.last_seen ? ` · seen ${fmtRelative(v.last_seen)}` : '';
 
@@ -2215,11 +2175,11 @@
                 ${statusBadge}
               </div>
               <div style="font-size:12.5px;font-weight:700">
-                ${fmtNumber(cnt)} devices <span class="muted">(${pct}%${seenCopy})</span>
+                ${fmtNumber(cnt)} testers <span class="muted">(${pct}%${seenCopy})</span>
               </div>
             </div>
             <div class="funnel-track">
-              <div class="funnel-fill" style="width:${Math.max(5, pct)}%;background:${color}"></div>
+              <div class="funnel-fill" style="width:${Math.max(5, pct)}%;background:${grad}"></div>
             </div>
           </div>`;
       })
@@ -2241,11 +2201,11 @@
         labels: rows.length > 0 ? rows.map((d) => d.device || 'Android Device') : ['No device logs'],
         datasets: [
           {
-            label: 'Devices',
+            label: 'Testers',
             data: rows.length > 0 ? rows.map((d) => Number(d.users || 0)) : [0],
-            backgroundColor: rows.map((_, i) => STUDIO_BAR_PALETTE[i % STUDIO_BAR_PALETTE.length]),
+            backgroundColor: rows.map((_, i) => PURPLE_BAR_PALETTE[i % PURPLE_BAR_PALETTE.length]),
             borderRadius: 8,
-            maxBarThickness: 26,
+            maxBarThickness: 28,
           },
         ],
       },
@@ -2271,15 +2231,15 @@
 
   function renderBugTriageCards() {
     const rows = getFilteredBugs();
-    $('bugs-showing-badge').textContent = `${fmtNumber(rows.length)} items`;
+    $('bugs-showing-badge').textContent = `${fmtNumber(rows.length)} showing`;
     const container = $('bugs-container');
     const knownUsers = new Set(asArray(state.data?.users).map((u) => String(u.id)));
 
     if (rows.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-title">No bug or feedback submissions match this view</div>
-          <div>In-app tester crash logs, bugs, ideas, and feedback appear here with device &amp; APK build tags.</div>
+          <div class="empty-state-title">No bug or feedback items match this filter</div>
+          <div>Tester crash reports, bugs, ideas, and feedback submitted in Penguin appear here with device &amp; APK metadata.</div>
         </div>`;
       return;
     }
@@ -2314,8 +2274,8 @@
                     canInspect
                       ? `<button type="button" class="link-btn" style="padding:0" data-inspect-user="${escapeHtml(
                           b.user_id
-                        )}">${escapeHtml(b.reporter_name || 'Member')}</button>`
-                      : `<strong>${escapeHtml(b.reporter_name || 'Member')}</strong>`
+                        )}">${escapeHtml(b.reporter_name || 'Tester')}</button>`
+                      : `<strong>${escapeHtml(b.reporter_name || 'Tester')}</strong>`
                   }
                   (${escapeHtml(b.reporter_email || 'no email')}) · ${fmtRelative(b.created_at)}
                 </div>
@@ -2383,7 +2343,7 @@
         recomputeDemoBugCounts();
         renderAll();
       }
-      showToast(`Preview: bug marked as ${status.replace('_', ' ')}`);
+      showToast(`Demo Preview: bug marked as ${status.replace('_', ' ')}`);
       return;
     }
 
@@ -2402,7 +2362,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 4: MODERATION & TRUST
+     TAB 4: MODERATION
      ------------------------------------------------------------------------ */
   function getFilteredReports() {
     const all = asArray(state.data?.reports);
@@ -2460,18 +2420,18 @@
     const reasonsEl = $('report-reasons-list');
     if (reasons.length === 0) {
       reasonsEl.innerHTML =
-        '<div class="empty-state"><div class="empty-state-title">No report reasons logged</div><div>Report categories populate here when filed.</div></div>';
+        '<div class="empty-state"><div class="empty-state-title">No report reasons logged</div><div>Community report categories will be charted here automatically.</div></div>';
     } else {
       const maxR = Math.max(1, ...reasons.map((r) => Number(r.count || 0)));
       reasonsEl.innerHTML = reasons
         .map((r, i) => {
           const cnt = Number(r.count || 0);
           const pct = Math.max(8, Math.round((cnt / maxR) * 100));
-          const color = STUDIO_BAR_PALETTE[i % STUDIO_BAR_PALETTE.length];
+          const color = PURPLE_BAR_PALETTE[i % PURPLE_BAR_PALETTE.length];
           return `
             <div class="reason-row">
               <div class="version-head">
-                <span style="font-weight:700;font-size:12.8px">${escapeHtml(r.reason)}</span>
+                <span style="font-weight:700;font-size:13px">${escapeHtml(r.reason)}</span>
                 <span class="chip chip-rose">${fmtNumber(cnt)}</span>
               </div>
               <div class="funnel-track">
@@ -2487,7 +2447,7 @@
     if (repSpotlightEl) {
       repSpotlightEl.innerHTML =
         reporters.length === 0
-          ? '<div class="empty-state"><div class="empty-state-title">No reporters yet</div><div>Members who submit safety reports appear here.</div></div>'
+          ? '<div class="empty-state"><div class="empty-state-title">No community reporters yet</div><div>Members who submit safety reports appear here.</div></div>'
           : reporters
               .map((rp) => {
                 const canInspect = knownUsers.has(String(rp.id));
@@ -2496,7 +2456,7 @@
                     <div style="min-width:0">
                       ${
                         canInspect
-                          ? `<button type="button" class="link-btn" style="padding:0;font-size:13px" data-inspect-user="${escapeHtml(
+                          ? `<button type="button" class="link-btn" style="padding:0;font-size:13.5px" data-inspect-user="${escapeHtml(
                               rp.id
                             )}">${escapeHtml(rp.name)}</button>`
                           : `<span class="user-name">${escapeHtml(rp.name)}</span>`
@@ -2504,7 +2464,7 @@
                       <div class="user-email">${escapeHtml(rp.email || 'No email')}</div>
                     </div>
                     <div style="display:flex;gap:6px;align-items:center">
-                      <span class="chip chip-cyan">${fmtNumber(rp.total)} filed</span>
+                      <span class="chip chip-violet">${fmtNumber(rp.total)} filed</span>
                       ${
                         canInspect
                           ? `<button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
@@ -2535,17 +2495,17 @@
     const offEl = $('repeat-offenders-list');
     offEl.innerHTML =
       offenders.length === 0
-        ? '<div class="empty-state"><div class="empty-state-title">Zero flagged accounts</div><div>No members have safety reports on record.</div></div>'
+        ? '<div class="empty-state"><div class="empty-state-title">Zero flagged accounts</div><div>No members currently have community reports on record.</div></div>'
         : offenders
             .map((o) => {
               const canInspect = knownUsers.has(String(o.id));
               return `
                 <div class="compact-item">
                   <div style="min-width:0">
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                    <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
                       ${
                         canInspect
-                          ? `<button type="button" class="link-btn" style="padding:0;font-size:13px" data-inspect-user="${escapeHtml(
+                          ? `<button type="button" class="link-btn" style="padding:0;font-size:13.5px" data-inspect-user="${escapeHtml(
                               o.id
                             )}">${escapeHtml(o.name)}</button>`
                           : `<span class="user-name">${escapeHtml(o.name)}</span>`
@@ -2575,8 +2535,8 @@
     if (rows.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-title">No reports match this filter</div>
-          <div>Community reports filed inside Penguin appear here with one-click moderation controls.</div>
+          <div class="empty-state-title">No reports match this view</div>
+          <div>When any Penguin member reports another user in-app, it lands here with one-click moderation actions.</div>
         </div>`;
       return;
     }
@@ -2598,16 +2558,16 @@
                 <div class="triage-badges-row">
                   ${
                     canInspect
-                      ? `<button type="button" class="link-btn" style="font-size:14.5px;padding:0" data-inspect-user="${escapeHtml(
+                      ? `<button type="button" class="link-btn" style="font-size:15px;padding:0" data-inspect-user="${escapeHtml(
                           r.reported_user_id
                         )}">${escapeHtml(r.reported_name)}</button>`
-                      : `<span class="user-name" style="font-size:14.5px">${escapeHtml(
+                      : `<span class="user-name" style="font-size:15px">${escapeHtml(
                           r.reported_name
                         )}</span>`
                   }
                   ${genderBadgeHtml(r.reported_gender)}
                   <span class="chip ${r.reported_is_active ? 'chip-emerald' : 'chip-rose'}">${
-                    r.reported_is_active ? 'Active' : 'Deleted'
+                    r.reported_is_active ? 'Active Account' : 'Deleted Account'
                   }</span>
                   <span class="chip ${isRepeat ? 'chip-rose' : 'chip-amber'}">${fmtNumber(
                     repTotal
@@ -2693,7 +2653,7 @@
         ).length;
         renderAll();
       }
-      showToast(`Preview: report marked as ${status.replace('_', ' ')}`);
+      showToast(`Demo Preview: report marked as ${status.replace('_', ' ')}`);
       return;
     }
 
@@ -2712,7 +2672,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 5: RETENTION & CHURN
+     TAB 5: RETENTION & CHURN (ORIGINAL MULTI-STOP PURPLE RETENTION GAUGE)
      ------------------------------------------------------------------------ */
   function renderRetentionGaugeSvg(pct) {
     const clamped = Math.max(0, Math.min(100, Number(pct ?? 100)));
@@ -2720,11 +2680,17 @@
     const halfCirc = Math.PI * r;
     const dashOffset = (halfCirc - (clamped / 100) * halfCirc).toFixed(2);
     const track =
-      state.theme === 'midnight' ? 'rgba(255, 255, 255, 0.10)' : 'rgba(34, 22, 27, 0.08)';
-    const stroke = state.theme === 'midnight' ? '#d988aa' : '#6e2b46';
+      state.theme === 'light' ? 'rgba(91, 33, 182, 0.10)' : 'rgba(196, 181, 253, 0.14)';
 
     return `
       <svg viewBox="0 0 190 118" width="190" height="118">
+        <defs>
+          <linearGradient id="ret-gauge-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#5b21b6"/>
+            <stop offset="50%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#ddd6fe"/>
+          </linearGradient>
+        </defs>
         <path
           d="M 21 98 A ${r} ${r} 0 0 1 169 98"
           fill="none"
@@ -2735,7 +2701,7 @@
         <path
           d="M 21 98 A ${r} ${r} 0 0 1 169 98"
           fill="none"
-          stroke="${stroke}"
+          stroke="url(#ret-gauge-grad)"
           stroke-width="14"
           stroke-linecap="round"
           stroke-dasharray="${halfCirc.toFixed(2)}"
@@ -2744,7 +2710,7 @@
         <text x="95" y="80" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="27" font-weight="800" fill="currentColor">${clamped.toFixed(
           1
         )}%</text>
-        <text x="95" y="100" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.58">RETAINED COHORT</text>
+        <text x="95" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.6">RETAINED COHORT</text>
       </svg>`;
   }
 
@@ -2778,9 +2744,9 @@
 
     const healthPill = $('retention-health-pill');
     healthPill.textContent =
-      retPct >= 80 ? 'Strong Loyalty' : retPct >= 60 ? 'Moderate Churn' : 'Watch Churn';
+      retPct >= 85 ? 'Strong Loyalty' : retPct >= 65 ? 'Moderate Churn' : 'High Churn';
     healthPill.className = `badge-pill ${
-      retPct >= 80 ? 'badge-emerald' : retPct >= 60 ? 'badge-amber' : 'badge-rose'
+      retPct >= 85 ? 'badge-emerald' : retPct >= 65 ? 'badge-amber' : 'badge-rose'
     }`;
 
     $('retention-gauge-svg').innerHTML = renderRetentionGaugeSvg(retPct);
@@ -2795,7 +2761,7 @@
       </div>
       <div class="breakdown-row">
         <span class="breakdown-name">Mean Tenure Before Exit</span>
-        <span class="chip chip-cyan">${fmtDecimal(avgTenure, 1)} days</span>
+        <span class="chip chip-violet">${fmtDecimal(avgTenure, 1)} days</span>
       </div>`;
 
     if (typeof Chart !== 'undefined') {
@@ -2815,11 +2781,11 @@
           labels,
           datasets: [
             {
-              label: 'Exited Accounts',
+              label: 'Deleted Accounts',
               data: values,
               backgroundColor: labels.map((l) => genderColor(l)),
               borderRadius: 8,
-              maxBarThickness: 42,
+              maxBarThickness: 44,
             },
           ],
         },
@@ -2835,7 +2801,7 @@
     const rows = getFilteredDeletions();
     const tbody = $('deletions-tbody');
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">No exited accounts match this view</div><div>Account deletions are logged automatically with tenure and exit reason.</div></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">No deleted or left accounts recorded</div><div>PostgreSQL trigger <code>trg_log_user_account_deletion</code> automatically captures exit tenure and reason whenever a user leaves.</div></div></td></tr>`;
       return;
     }
 
@@ -2849,7 +2815,7 @@
           </td>
           <td>${genderBadgeHtml(row.gender)}</td>
           <td>${row.age_at_deletion ?? '—'}</td>
-          <td class="num"><span class="chip chip-cyan">${fmtNumber(row.days_active)}d</span></td>
+          <td class="num"><span class="chip chip-violet">${fmtNumber(row.days_active)}d</span></td>
           <td class="num">${
             Number(row.reports_received || 0) > 0
               ? `<span class="chip chip-rose">${fmtNumber(row.reports_received)}</span>`
@@ -2864,7 +2830,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 6: SYSTEM HEALTH & LIVE MATCH QUEUE
+     TAB 6: SAFETY & LIVE MATCH QUEUE
      ------------------------------------------------------------------------ */
   function renderSafetySection(d = state.data) {
     if (!d) return;
@@ -2889,31 +2855,31 @@
     $('safety-blocks-pill').textContent = `${fmtNumber(k.total_blocks)} shielded pairs`;
     $('queue-liquidity-copy').textContent =
       qCount >= 2
-        ? `${fmtNumber(qCount)} members are searching in the live queue right now — instant pairing active.`
+        ? `${fmtNumber(qCount)} members are actively searching in the live queue right now — instant pairing ready!`
         : qCount === 1
-          ? '1 member is currently waiting in the live search queue.'
-          : `Search queue is currently idle (${fmtNumber(online)} members online).`;
+          ? '1 member is currently waiting in the live match queue for a partner.'
+          : `Match queue is currently idle (${fmtNumber(online)} members online).`;
   }
 
   /* ------------------------------------------------------------------------
-     TAB 7: OFFICIAL COMMS & GLOBAL BROADCAST
+     TAB 7: GLOBAL OFFICIAL BROADCAST
      ------------------------------------------------------------------------ */
   const BROADCAST_TEMPLATES = {
     update: {
       title: 'New Penguin Update Live!',
-      body: 'We just rolled out a faster, smoother Penguin build. Open Penguin on your phone and it will update automatically.',
+      body: 'We just rolled out a smoother, faster Penguin build. Simply open Penguin on your phone and it will update automatically!',
     },
     maintenance: {
       title: 'Scheduled Maintenance Notice',
-      body: 'Penguin will undergo brief maintenance tonight for around 10 minutes to upgrade pairing speed. Your friends and chats remain completely safe.',
+      body: 'Penguin will undergo brief server maintenance tonight for around 10 minutes to upgrade matchmaking speed. Your friends and chats remain completely safe.',
     },
     community: {
-      title: 'Welcome to Penguin Alpha',
-      body: 'Thanks for testing Penguin early! Anonymous chats unlock mutual friendship at 15 messages (or 2 minutes on voice calls), and friend chats refresh 15 focused messages daily.',
+      title: 'Welcome to Penguin Alpha!',
+      body: 'Thank you for testing Penguin early! Remember: anonymous chats unlock mutual friendship at 15 messages (or 2 minutes on voice calls), and friend chats refresh 15 focused messages daily.',
     },
     safety: {
       title: 'Keeping Penguin Kind & Welcoming',
-      body: 'Help us keep Penguin a chill place to meet real friends. Use the one-tap Block or Report menu anytime someone breaks the vibe.',
+      body: 'Help us keep Penguin a great place to meet new friends! Use the instant Block or Report controls anytime someone breaks the vibe so our team can take action fast.',
     },
   };
 
@@ -2978,7 +2944,7 @@
     if (!tbody) return;
 
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-title">No global broadcasts sent yet</div><div>Use the composer above to message every Penguin member at once via Penguin Official Chat.</div></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-title">No global broadcasts sent yet</div><div>Use the composer above to alert every Penguin member at once in their Official Notifications chat and via push notifications.</div></div></td></tr>`;
       return;
     }
 
@@ -2994,7 +2960,7 @@
           <td class="num"><span class="chip chip-emerald">${fmtNumber(b.recipients_count)} members</span></td>
           <td class="num">${
             Number(b.push_sent_count || 0) > 0
-              ? `<span class="chip chip-cyan">${fmtNumber(b.push_sent_count)} / ${fmtNumber(b.push_tokens_count)}</span>`
+              ? `<span class="chip chip-violet">${fmtNumber(b.push_sent_count)} / ${fmtNumber(b.push_tokens_count)}</span>`
               : `<span class="muted">0 / ${fmtNumber(b.push_tokens_count)}</span>`
           }</td>
           <td class="muted">${fmtDateTime(b.created_at)}</td>
@@ -3017,7 +2983,7 @@
     }
 
     if (state.isDemo) {
-      setBroadcastStatus('Preview Mode: sign in to Live EIS to broadcast alerts to real members.', true);
+      setBroadcastStatus('Demo Preview Mode: sign in to Live EIS to broadcast alerts to real members.', true);
       return;
     }
 
@@ -3117,17 +3083,17 @@
     const q = (query || '').trim().toLowerCase();
 
     const baseActions = [
-      { label: 'Go to Dashboard Overview', sub: 'Module', tab: 'overview' },
-      { label: 'Browse Member Directory', sub: 'Module', tab: 'users' },
-      { label: 'Open Releases & Tester QA', sub: 'Module', tab: 'bugs' },
-      { label: 'Review Moderation Queue', sub: 'Module', tab: 'reports' },
-      { label: 'Inspect Retention & Exits', sub: 'Module', tab: 'deletions' },
-      { label: 'System Health & Live Queue', sub: 'Module', tab: 'safety' },
-      { label: 'Send Official Broadcast to Everyone', sub: 'Official Comms', tab: 'broadcast' },
+      { label: 'Executive Overview', sub: 'Module', tab: 'overview' },
+      { label: 'Users & Cohort Directory', sub: 'Module', tab: 'users' },
+      { label: 'Bug Reports & Alpha Releases', sub: 'Module', tab: 'bugs' },
+      { label: 'Moderation & Trust Queue', sub: 'Module', tab: 'reports' },
+      { label: 'Retention & Churn Analytics', sub: 'Module', tab: 'deletions' },
+      { label: 'Safety & Live Match Queue', sub: 'Module', tab: 'safety' },
+      { label: 'Global Official Broadcast', sub: 'Official Comms', tab: 'broadcast' },
       { label: 'Run Live Backend & APK Health Check', sub: 'Action', action: 'probe' },
       { label: 'Sync Live Supabase Telemetry Now', sub: 'Action', action: 'sync' },
       { label: 'Export Current View to CSV', sub: 'Action', action: 'csv' },
-      { label: 'Switch Studio / Midnight Glass Mode', sub: 'Appearance', action: 'theme' },
+      { label: 'Toggle Royal Purple / Crystal Light Theme', sub: 'Theme', action: 'theme' },
     ];
 
     const matchedActions = baseActions.filter(
@@ -3171,7 +3137,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     PASSWORD MODAL & DIRECT OFFICIAL MESSAGE MODAL
+     CHANGE ADMIN PASSWORD & DIRECT SINGLE-USER OFFICIAL MESSAGE
      ------------------------------------------------------------------------ */
   function openPasswordModal() {
     if ($('new-admin-password')) $('new-admin-password').value = '';
@@ -3199,7 +3165,7 @@
     };
 
     if (state.isDemo) {
-      setStatus('Preview Mode: sign in to Live EIS to change your admin password.', true);
+      setStatus('Demo Preview Mode: sign in to Live EIS to change your admin password.', true);
       return;
     }
 
@@ -3258,7 +3224,7 @@
     };
 
     if (state.isDemo) {
-      setStatus('Preview Mode: sign in to Live EIS to message members.', true);
+      setStatus('Demo Preview Mode: sign in to Live EIS to message members.', true);
       return;
     }
 
@@ -3308,7 +3274,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     CSV EXPORT (All 7 Modules)
+     CSV EXPORT (All 7 Tabs)
      ------------------------------------------------------------------------ */
   function csvCell(v) {
     const s = v === null || v === undefined ? '' : String(v);
@@ -3322,7 +3288,7 @@
     let rows = [];
 
     if (targetTab === 'users') {
-      filename = 'penguin-members.csv';
+      filename = 'penguin-users.csv';
       headers = ['ID', 'Display Name', 'Email', 'Gender', 'Age', 'Online', 'Reports Received', 'Joined'];
       rows = getFilteredUsers().map((u) => [
         u.id,
@@ -3368,7 +3334,7 @@
         r.created_at,
       ]);
     } else if (targetTab === 'deletions') {
-      filename = 'penguin-retention-exits.csv';
+      filename = 'penguin-churn-deletions.csv';
       headers = ['Deleted User ID', 'Display Name', 'Email', 'Gender', 'Age', 'Days Active', 'Reports', 'Reason', 'Joined At', 'Deleted At'];
       rows = getFilteredDeletions().map((d) => [
         d.deleted_user_id,
@@ -3383,7 +3349,7 @@
         d.deleted_at,
       ]);
     } else if (targetTab === 'safety') {
-      filename = 'penguin-system-summary.csv';
+      filename = 'penguin-safety-summary.csv';
       headers = ['Metric', 'Value'];
       rows = [
         ['active_match_queue', state.data.kpis?.active_queue ?? 0],
@@ -3404,7 +3370,7 @@
         b.created_at,
       ]);
     } else {
-      filename = 'penguin-eis-overview.csv';
+      filename = 'penguin-eis-kpis.csv';
       headers = ['Metric', 'Value'];
       rows = [
         ...Object.entries(state.data.kpis || {}),
@@ -3435,7 +3401,7 @@
   function switchTab(tabName) {
     if (!TAB_TITLES[tabName]) return;
     state.tab = tabName;
-    updateHeaderCopy();
+    $('view-title').textContent = TAB_TITLES[tabName];
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
@@ -3484,6 +3450,7 @@
 
   function bindEvents() {
     syncThemeLabel();
+    initLiquidGlassPhysics();
 
     $('theme-toggle')?.addEventListener('click', toggleTheme);
     $('auth-theme-toggle')?.addEventListener('click', toggleTheme);
@@ -3501,12 +3468,12 @@
       if (state.isDemo) {
         renderAll();
         probeBackendHealth(true);
-        showToast('Preview telemetry refreshed');
+        showToast('Demo Preview telemetry refreshed');
         return;
       }
       await loadDashboard(false);
       probeBackendHealth(true);
-      showToast('Live telemetry synced');
+      showToast('Live EIS telemetry synced');
     });
     $('btn-export')?.addEventListener('click', () => exportCsvForTab(state.tab));
     $('btn-export-users')?.addEventListener('click', () => exportCsvForTab('users'));
@@ -3558,7 +3525,6 @@
       }
     });
 
-    // Delegated clicks for signals, schedule rows, member drawer & official msg
     document.addEventListener('click', (e) => {
       const sigJump = e.target.closest('[data-sig-jump]');
       if (sigJump) {
