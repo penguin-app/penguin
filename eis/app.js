@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Penguin EIS — Luxurious Royal Purple Liquid-Glass Application Controller
-   - Restores original 6-KPI Overview, Executive Launch Signals & Retention Gauge
+   Penguin EIS — Executive Command Center Controller
+   - Neutral Dark Mode & Light Mode with Clear Liquid-Glass Refraction
+   - Penguin Purple (#7C3AED) used selectively as brand accent
    - Auto-expanding liquid-glass drawer + real-time cursor-proximity refractive
      icon dock magnification (`initLiquidGlassPhysics`)
    - All 7 modules, RPCs, live backend probes, ⌘K search, and modals verified
@@ -15,23 +16,23 @@
 
   const IS_DEMO_PREVIEW = new URLSearchParams(window.location.search).get('demo') === '1';
 
-  /* Luxurious Penguin Purple Chart Spectrum (Cohesive Amethyst, Orchid & Iris) */
+  /* Balanced Executive Chart Palette (Penguin Purple lead accent + Slate-Blue, Emerald, Amber & Slate) */
   const GENDER_COLORS = {
-    Female: '#a855f7',
-    Male: '#7c3aed',
-    'Non-binary': '#818cf8',
-    Other: '#c084fc',
-    Unspecified: '#c4b5fd',
+    Female: '#8b5cf6',
+    Male: '#3b82f6',
+    'Non-binary': '#10b981',
+    Other: '#f59e0b',
+    Unspecified: '#64748b',
   };
 
-  const PURPLE_BAR_PALETTE = [
+  const CATEGORY_BAR_PALETTE = [
     '#7c3aed',
-    '#9333ea',
-    '#6d28d9',
-    '#a855f7',
-    '#818cf8',
-    '#c084fc',
-    '#5b21b6',
+    '#3b82f6',
+    '#10b981',
+    '#f59e0b',
+    '#64748b',
+    '#0ea5e9',
+    '#8b5cf6',
   ];
 
   const DOW_NAMES = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -285,7 +286,7 @@
     const c = 2 * Math.PI * r;
     const offset = (c - (clamped / 100) * c).toFixed(2);
     const trackColor =
-      state.theme === 'light' ? 'rgba(91, 33, 182, 0.12)' : 'rgba(196, 181, 253, 0.16)';
+      state.theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.09)';
 
     return `
       <svg viewBox="0 0 48 48" width="48" height="48">
@@ -305,7 +306,25 @@
   }
 
   function genderColor(label) {
-    return GENDER_COLORS[label] || '#818cf8';
+    return GENDER_COLORS[label] || '#64748b';
+  }
+
+  function rankedBarColors(values) {
+    const nums = asArray(values).map((v) => Number(v || 0));
+    const maxVal = Math.max(0, ...nums);
+    const isLight = state.theme === 'light';
+    const leadColor = isLight ? '#7c3aed' : '#8b5cf6';
+    const secondaryColor = isLight ? 'rgba(37, 99, 235, 0.68)' : 'rgba(96, 165, 250, 0.64)';
+    const baseSlate = isLight ? 'rgba(100, 116, 139, 0.34)' : 'rgba(148, 163, 184, 0.32)';
+
+    const sortedUnique = [...new Set(nums.filter((n) => n > 0))].sort((a, b) => b - a);
+    const secondVal = sortedUnique.length > 1 ? sortedUnique[1] : -1;
+
+    return nums.map((n) => {
+      if (maxVal > 0 && n === maxVal) return leadColor;
+      if (secondVal > 0 && n === secondVal) return secondaryColor;
+      return baseSlate;
+    });
   }
 
   function genderBadgeHtml(gender) {
@@ -395,12 +414,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     Theme Management (Royal Purple Dark <-> Crystal Lavender Light)
+     Theme Management (Dark Mode <-> Light Mode)
      ------------------------------------------------------------------------ */
   function syncThemeLabel() {
     const lbl = $('theme-toggle-label');
     if (lbl) {
-      lbl.textContent = state.theme === 'dark' ? 'Crystal Light' : 'Royal Purple';
+      lbl.textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
     }
   }
 
@@ -408,7 +427,7 @@
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', state.theme);
     try {
-      localStorage.setItem('penguin_eis_purple_theme', state.theme);
+      localStorage.setItem('penguin_eis_theme_mode', state.theme);
     } catch (_) {}
     syncThemeLabel();
     if (state.data) {
@@ -1283,7 +1302,7 @@
         : 'No cohort data yet';
 
     signals.push({
-      badgeCls: 'badge-violet',
+      badgeCls: 'badge-cyan',
       badge: 'Live Pool',
       title: `Match Liquidity (${fmtNumber(onlineNow)} Online · ${fmtNumber(activeQueue)} Queued)`,
       body: `Split is ${genderMix} with ${fmtDecimal(
@@ -1382,13 +1401,18 @@
     const series = asArray(d.daily_series);
     const last14 = series.slice(-14);
 
+    const isLight = state.theme === 'light';
+    const purpleAccent = isLight ? '#7c3aed' : '#8b5cf6';
+    const blueAccent = isLight ? '#2563eb' : '#60a5fa';
+    const emeraldAccent = isLight ? '#059669' : '#34d399';
+
     // 1. Growth & Users
     animateValue($('kpi-total-users'), Number(k.total_users || 0));
     $('kpi-new-7d').textContent = `+${fmtNumber(k.new_7d)} last 7d`;
     $('kpi-new-30d').textContent = `+${fmtNumber(k.new_30d)} in 30d`;
     $('spark-signups').innerHTML = renderSparklineSvg(
       last14.map((s) => s.signups),
-      '#a855f7',
+      purpleAccent,
       'grad-spark-signups'
     );
 
@@ -1398,7 +1422,7 @@
     $('kpi-dau-mau-line').textContent = `${fmtNumber(act.dau)} DAU · ${fmtNumber(
       act.wau
     )} WAU · ${fmtNumber(act.mau)} MAU`;
-    $('ring-stickiness').innerHTML = renderProgressRingSvg(stickiness, '#8b5cf6');
+    $('ring-stickiness').innerHTML = renderProgressRingSvg(stickiness, emeraldAccent);
     $('kpi-online-now').textContent = `${fmtNumber(k.online_now)} online now`;
     $('kpi-active-queue').textContent = `${fmtNumber(k.active_queue)} in queue`;
 
@@ -1411,7 +1435,7 @@
     )}m voice · ${fmtNumber(k.total_calls)} calls`;
     $('spark-messages').innerHTML = renderSparklineSvg(
       last14.map((s) => s.messages),
-      '#c4b5fd',
+      blueAccent,
       'grad-spark-msgs'
     );
 
@@ -1421,7 +1445,7 @@
     $('kpi-chats-breakdown').textContent = `${fmtNumber(k.friend_chats)} friend · ${fmtNumber(
       k.anon_chats
     )} anon`;
-    $('ring-reveal').innerHTML = renderProgressRingSvg(revealPct, '#a855f7');
+    $('ring-reveal').innerHTML = renderProgressRingSvg(revealPct, purpleAccent);
     $('kpi-total-chats-pill').textContent = `${fmtNumber(k.total_chats)} total rooms`;
     $('kpi-voice-chats-meta').textContent = `${fmtNumber(k.voice_chats)} voice rooms`;
 
@@ -1457,7 +1481,7 @@
     $('kpi-retention-sub').textContent = `${fmtDecimal(retPct, 1)}% retained · ${fmtNumber(
       k.deleted_total
     )} left`;
-    $('ring-retention').innerHTML = renderProgressRingSvg(retPct, '#c084fc');
+    $('ring-retention').innerHTML = renderProgressRingSvg(retPct, emeraldAccent);
     const repStatus = $('kpi-reports-status');
     repStatus.textContent = openRep > 0 ? 'Needs review' : 'Queue clear';
     repStatus.className = `delta-pill ${openRep > 0 ? 'pill-amber' : 'pill-emerald'}`;
@@ -1476,14 +1500,17 @@
   function chartThemeTokens() {
     const isLight = state.theme === 'light';
     return {
-      grid: isLight ? 'rgba(91, 33, 182, 0.07)' : 'rgba(196, 181, 253, 0.08)',
-      ticks: isLight ? '#5b4b82' : '#9d93bf',
-      donutBorder: isLight ? '#f4f0fe' : '#150d2a',
+      grid: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)',
+      ticks: isLight ? '#64748b' : '#8e8e98',
+      donutBorder: isLight ? '#ffffff' : '#17171c',
+      signupStroke: isLight ? '#7c3aed' : '#8b5cf6',
+      msgStroke: isLight ? '#2563eb' : '#60a5fa',
+      delStroke: isLight ? '#e11d48' : '#fb7185',
       tooltip: {
-        backgroundColor: '#120a24',
-        titleColor: '#f8f6ff',
-        bodyColor: '#ddd6fe',
-        borderColor: 'rgba(167, 139, 250, 0.42)',
+        backgroundColor: 'rgba(20, 20, 25, 0.95)',
+        titleColor: '#f4f4f5',
+        bodyColor: '#d4d4d8',
+        borderColor: 'rgba(255, 255, 255, 0.12)',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 10,
@@ -1519,12 +1546,12 @@
     const deletions = series.map((s) => Number(s.deletions || 0));
 
     const gradViolet = ctx.createLinearGradient(0, 0, 0, 270);
-    gradViolet.addColorStop(0, 'rgba(124, 58, 237, 0.44)');
+    gradViolet.addColorStop(0, 'rgba(124, 58, 237, 0.30)');
     gradViolet.addColorStop(1, 'rgba(124, 58, 237, 0.0)');
 
-    const gradLavender = ctx.createLinearGradient(0, 0, 0, 270);
-    gradLavender.addColorStop(0, 'rgba(196, 181, 253, 0.26)');
-    gradLavender.addColorStop(1, 'rgba(196, 181, 253, 0.0)');
+    const gradBlue = ctx.createLinearGradient(0, 0, 0, 270);
+    gradBlue.addColorStop(0, 'rgba(59, 130, 246, 0.18)');
+    gradBlue.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
 
     if (charts.growth) charts.growth.destroy();
     charts.growth = new Chart(ctx, {
@@ -1536,11 +1563,11 @@
             label: 'New Signups',
             data: signups,
             yAxisID: 'y',
-            borderColor: '#8b5cf6',
+            borderColor: t.signupStroke,
             backgroundColor: gradViolet,
             fill: true,
             tension: 0.38,
-            borderWidth: 2.6,
+            borderWidth: 2.5,
             pointRadius: 2,
             pointHoverRadius: 5,
           },
@@ -1548,8 +1575,8 @@
             label: 'Messages Sent',
             data: messages,
             yAxisID: 'y1',
-            borderColor: '#c4b5fd',
-            backgroundColor: gradLavender,
+            borderColor: t.msgStroke,
+            backgroundColor: gradBlue,
             fill: true,
             tension: 0.38,
             borderWidth: 2.1,
@@ -1560,10 +1587,10 @@
             label: 'Deleted / Left',
             data: deletions,
             yAxisID: 'y',
-            borderColor: '#fb7185',
+            borderColor: t.delStroke,
             fill: false,
             tension: 0.35,
-            borderWidth: 1.9,
+            borderWidth: 1.8,
             borderDash: [5, 4],
             pointRadius: 2,
             pointHoverRadius: 5,
@@ -1592,7 +1619,7 @@
             position: 'right',
             beginAtZero: true,
             grid: { drawOnChartArea: false },
-            ticks: { color: '#c4b5fd', precision: 0, font: { size: 11 } },
+            ticks: { color: t.msgStroke, precision: 0, font: { size: 11 } },
           },
         },
       },
@@ -1614,10 +1641,10 @@
     $('funnel-overall-badge').textContent = `${endToEnd}% Signup → Friend`;
 
     const gradients = [
-      'linear-gradient(90deg, #6d28d9, #7c3aed)',
-      'linear-gradient(90deg, #7c3aed, #9333ea)',
-      'linear-gradient(90deg, #9333ea, #a855f7)',
-      'linear-gradient(90deg, #a855f7, #c4b5fd)',
+      'linear-gradient(90deg, #475569, #64748b)',
+      'linear-gradient(90deg, #2563eb, #60a5fa)',
+      'linear-gradient(90deg, #4f46e5, #818cf8)',
+      'linear-gradient(90deg, #6d28d9, #8b5cf6)',
     ];
 
     container.innerHTML = stages
@@ -1633,12 +1660,13 @@
               : '0% step';
         const grad = gradients[idx % gradients.length];
         const barW = count > 0 ? Math.max(6, pctOfSignup) : 0;
+        const isFinalGoal = idx === stages.length - 1;
 
         return `
           <div class="funnel-step">
             <div class="funnel-step-head">
               <div class="funnel-stage-name">
-                <span class="funnel-num-badge" style="background:${grad}">${idx + 1}</span>
+                <span class="funnel-num-badge"${isFinalGoal ? ' style="background:var(--accent);color:#fff;border-color:transparent"' : ''}>${idx + 1}</span>
                 <span>${escapeHtml(st.stage)}</span>
               </div>
               <div class="funnel-metrics">
@@ -1698,7 +1726,7 @@
             data: hasData ? rows.map((g) => Number(g.count || 0)) : [1],
             backgroundColor: hasData
               ? rows.map((g) => genderColor(g.gender))
-              : ['rgba(196, 181, 253, 0.2)'],
+              : ['rgba(148, 163, 184, 0.2)'],
             borderColor: t.donutBorder,
             borderWidth: 3,
             hoverOffset: 6,
@@ -1717,6 +1745,7 @@
   function renderAgeChart(brackets) {
     if (typeof Chart === 'undefined') return;
     const rows = asArray(brackets);
+    const vals = rows.map((b) => Number(b.count || 0));
     const t = chartThemeTokens();
     const ctx = $('chart-age').getContext('2d');
     if (charts.age) charts.age.destroy();
@@ -1728,8 +1757,8 @@
         datasets: [
           {
             label: 'Members',
-            data: rows.map((b) => Number(b.count || 0)),
-            backgroundColor: rows.map((_, i) => PURPLE_BAR_PALETTE[i % PURPLE_BAR_PALETTE.length]),
+            data: vals,
+            backgroundColor: rankedBarColors(vals),
             borderRadius: 8,
             maxBarThickness: 38,
           },
@@ -1750,7 +1779,7 @@
     const t = chartThemeTokens();
     let labels = [];
     let values = [];
-    let colors = PURPLE_BAR_PALETTE;
+    let colors = CATEGORY_BAR_PALETTE;
 
     if (mode === 'modes') {
       $('engagement-chart-title').textContent = 'Chat Room Categories';
@@ -1770,7 +1799,7 @@
       const last14 = asArray(d.daily_series).slice(-14);
       labels = last14.map((x) => String(x.day || '').slice(5));
       values = last14.map((x) => Number(x.messages || 0));
-      colors = '#8b5cf6';
+      colors = t.msgStroke;
     }
 
     const ctx = $('chart-engagement').getContext('2d');
@@ -2144,26 +2173,22 @@
 
     const trackedTotal = sorted.reduce((acc, v) => acc + Number(v.users || 0), 0);
     const denom = Math.max(totalUsers, trackedTotal, 1);
-    const barGrads = [
-      'linear-gradient(90deg, #7c3aed, #a855f7)',
-      'linear-gradient(90deg, #6d28d9, #818cf8)',
-      'linear-gradient(90deg, #9333ea, #c084fc)',
-      'linear-gradient(90deg, #64748b, #94a3b8)',
-    ];
 
     listEl.innerHTML = sorted
-      .map((v, idx) => {
+      .map((v) => {
         const cnt = Number(v.users || 0);
         const pct = Math.round((cnt / denom) * 100);
         const known = isKnownApkVersion(v);
         const isLatest = Boolean(latestKnown && v === latestKnown);
         const grad = !known
           ? 'linear-gradient(90deg, #64748b, #94a3b8)'
-          : barGrads[idx % barGrads.length];
+          : isLatest
+            ? 'linear-gradient(90deg, #6d28d9, #8b5cf6)'
+            : 'linear-gradient(90deg, #2563eb, #60a5fa)';
         const statusBadge = isLatest
           ? '<span class="chip chip-emerald">Latest Build</span>'
           : known
-            ? '<span class="chip chip-violet">Older APK</span>'
+            ? '<span class="chip">Older APK</span>'
             : '<span class="chip">Pre-Updater</span>';
         const seenCopy = v.last_seen ? ` · seen ${fmtRelative(v.last_seen)}` : '';
 
@@ -2195,6 +2220,7 @@
     const t = chartThemeTokens();
     if (charts.devices) charts.devices.destroy();
 
+    const vals = rows.length > 0 ? rows.map((d) => Number(d.users || 0)) : [0];
     charts.devices = new Chart(ctx, {
       type: 'bar',
       data: {
@@ -2202,8 +2228,8 @@
         datasets: [
           {
             label: 'Testers',
-            data: rows.length > 0 ? rows.map((d) => Number(d.users || 0)) : [0],
-            backgroundColor: rows.map((_, i) => PURPLE_BAR_PALETTE[i % PURPLE_BAR_PALETTE.length]),
+            data: vals,
+            backgroundColor: rankedBarColors(vals),
             borderRadius: 8,
             maxBarThickness: 28,
           },
@@ -2422,12 +2448,13 @@
       reasonsEl.innerHTML =
         '<div class="empty-state"><div class="empty-state-title">No report reasons logged</div><div>Community report categories will be charted here automatically.</div></div>';
     } else {
+      const reasonPalette = ['#fb7185', '#f59e0b', '#60a5fa', '#94a3b8'];
       const maxR = Math.max(1, ...reasons.map((r) => Number(r.count || 0)));
       reasonsEl.innerHTML = reasons
         .map((r, i) => {
           const cnt = Number(r.count || 0);
           const pct = Math.max(8, Math.round((cnt / maxR) * 100));
-          const color = PURPLE_BAR_PALETTE[i % PURPLE_BAR_PALETTE.length];
+          const color = reasonPalette[i % reasonPalette.length];
           return `
             <div class="reason-row">
               <div class="version-head">
@@ -2672,7 +2699,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     TAB 5: RETENTION & CHURN (ORIGINAL MULTI-STOP PURPLE RETENTION GAUGE)
+     TAB 5: RETENTION & CHURN (RETENTION HEALTH GAUGE)
      ------------------------------------------------------------------------ */
   function renderRetentionGaugeSvg(pct) {
     const clamped = Math.max(0, Math.min(100, Number(pct ?? 100)));
@@ -2680,15 +2707,15 @@
     const halfCirc = Math.PI * r;
     const dashOffset = (halfCirc - (clamped / 100) * halfCirc).toFixed(2);
     const track =
-      state.theme === 'light' ? 'rgba(91, 33, 182, 0.10)' : 'rgba(196, 181, 253, 0.14)';
+      state.theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.09)';
 
     return `
       <svg viewBox="0 0 190 118" width="190" height="118">
         <defs>
           <linearGradient id="ret-gauge-grad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#5b21b6"/>
-            <stop offset="50%" stop-color="#8b5cf6"/>
-            <stop offset="100%" stop-color="#ddd6fe"/>
+            <stop offset="0%" stop-color="#6d28d9"/>
+            <stop offset="55%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#34d399"/>
           </linearGradient>
         </defs>
         <path
@@ -3093,7 +3120,7 @@
       { label: 'Run Live Backend & APK Health Check', sub: 'Action', action: 'probe' },
       { label: 'Sync Live Supabase Telemetry Now', sub: 'Action', action: 'sync' },
       { label: 'Export Current View to CSV', sub: 'Action', action: 'csv' },
-      { label: 'Toggle Royal Purple / Crystal Light Theme', sub: 'Theme', action: 'theme' },
+      { label: 'Switch Dark / Light Mode', sub: 'Theme', action: 'theme' },
     ];
 
     const matchedActions = baseActions.filter(

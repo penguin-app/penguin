@@ -25,7 +25,7 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('penguin_eis_purple_theme');
+        var saved = localStorage.getItem('penguin_eis_theme_mode');
         if (saved === 'light' || saved === 'dark') {
           document.documentElement.setAttribute('data-theme', saved);
         }
@@ -39,8 +39,24 @@
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <!-- Luxurious Royal Penguin Purple Architectural Silk Backdrop (for Liquid Glass Refraction) -->
-  <div class="purple-liquid-canvas" aria-hidden="true"></div>
+  <!-- Optical Liquid-Glass Displacement Filters (clear physical refraction, zero color wash) -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refraction" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.019" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2.1" result="smoothNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="11" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="liquid-icon-refraction" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032 0.036" numOctaves="2" seed="11" result="iconNoise" />
+        <feGaussianBlur in="iconNoise" stdDeviation="1.4" result="smoothIconNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothIconNoise" scale="8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Neutral Architectural Glass Backdrop -->
+  <div class="glass-canvas" aria-hidden="true"></div>
 
   <!-- Toast notifications -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
@@ -73,7 +89,7 @@
 
       <div class="auth-feature-pills">
         <span class="mini-tag tag-violet">Launch Signals</span>
-        <span class="mini-tag tag-orchid">DAU / Stickiness</span>
+        <span class="mini-tag">DAU / Stickiness</span>
         <span class="mini-tag tag-indigo">APK Releases</span>
         <span class="mini-tag tag-rose">Bug &amp; Trust Triage</span>
       </div>
@@ -145,8 +161,8 @@
     <!-- Mobile drawer overlay -->
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- Auto-Expanding Pure Liquid-Glass Drawer (80px -> 270px on Hover) -->
-    <aside id="sidebar" class="sidebar" aria-label="Primary EIS Navigation">
+    <!-- Auto-Expanding Clear Liquid-Glass Drawer (80px -> 268px on Hover) -->
+    <aside id="sidebar" class="sidebar liquid-glass refract" aria-label="Primary EIS Navigation">
       <div class="sidebar-header">
         <div class="brand-compact">
           <div class="brand-logo-sm-wrap glass-icon-lens">
@@ -275,8 +291,8 @@
         <a href="./" class="btn btn-xs btn-primary">Sign In to Live EIS &rarr;</a>
       </div>
 
-      <!-- Liquid-Glass Top Bar -->
-      <header class="topbar liquid-glass">
+      <!-- Clear Liquid-Glass Top Bar -->
+      <header class="topbar liquid-glass refract">
         <div class="topbar-left">
           <button type="button" id="open-sidebar" class="icon-btn mobile-only" aria-label="Open menu">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -294,10 +310,10 @@
         </div>
 
         <div class="topbar-actions">
-          <button type="button" id="theme-toggle" class="theme-switch-btn" title="Switch Royal Purple / Crystal Light theme" aria-label="Toggle color theme">
+          <button type="button" id="theme-toggle" class="theme-switch-btn" title="Switch Dark / Light mode" aria-label="Toggle Dark or Light mode">
             <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <span id="theme-toggle-label">Crystal Light</span>
+            <span id="theme-toggle-label">Light Mode</span>
           </button>
 
           <label class="toggle-chip" title="Automatically refresh live telemetry every 30 seconds">
@@ -338,7 +354,7 @@
           <div id="executive-signals-grid" class="signals-grid"></div>
         </div>
 
-        <!-- Original 6-Card KPI Grid in Pure Royal Purple Liquid Glass -->
+        <!-- 6-Card KPI Grid in Clear Liquid Glass -->
         <div class="kpi-hero-grid">
           <!-- 1. Growth & Users -->
           <article class="kpi-card liquid-glass" data-jump="users" role="button" tabindex="0">
@@ -401,7 +417,7 @@
               <div class="kpi-spark" id="spark-messages" aria-hidden="true"></div>
             </div>
             <div class="kpi-foot">
-              <span class="delta-pill pill-violet" id="kpi-messages-24h">0 in 24h</span>
+              <span class="delta-pill pill-cyan" id="kpi-messages-24h">0 in 24h</span>
               <span class="kpi-meta" id="kpi-voice-summary">0.0m voice &middot; 0 calls</span>
             </div>
           </article>
@@ -425,7 +441,7 @@
               <div class="kpi-ring-wrap" id="ring-reveal" aria-hidden="true"></div>
             </div>
             <div class="kpi-foot">
-              <span class="delta-pill pill-violet" id="kpi-total-chats-pill">0 total rooms</span>
+              <span class="delta-pill" id="kpi-total-chats-pill">0 total rooms</span>
               <span class="kpi-meta" id="kpi-voice-chats-meta">0 voice rooms</span>
             </div>
           </article>
@@ -538,7 +554,7 @@
           <article class="card liquid-glass">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-violet">Age Cohorts</span>
+                <span class="section-tag">Age Cohorts</span>
                 <h3 class="card-title">Age Distribution</h3>
                 <p class="card-sub">Member concentration across age brackets</p>
               </div>
@@ -571,11 +587,11 @@
         <article class="card frosted-surface" id="heatmap-card">
           <div class="card-head">
             <div>
-              <span class="section-tag tag-violet">Kampala Time (EAT &middot; UTC+3)</span>
+              <span class="section-tag">Kampala Time (EAT &middot; UTC+3)</span>
               <h3 class="card-title">Overall 7&times;24 Platform Activity</h3>
               <p class="card-sub">Aggregate hourly usage across days of the week &mdash; zero individual user tracking</p>
             </div>
-            <span class="badge-pill badge-violet" id="heatmap-peak-badge">Peak: &mdash;</span>
+            <span class="badge-pill" id="heatmap-peak-badge">Peak: &mdash;</span>
           </div>
 
           <div class="heatmap-scroll">
@@ -817,7 +833,7 @@
           <article class="card liquid-glass">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-violet">Community Reporters</span>
+                <span class="section-tag">Community Reporters</span>
                 <h3 class="card-title">People Who Have Reported</h3>
                 <p class="card-sub">Members who submitted safety reports</p>
               </div>
@@ -887,7 +903,7 @@
           <article class="card liquid-glass">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-violet">Cohort Loyalty</span>
+                <span class="section-tag">Cohort Loyalty</span>
                 <h3 class="card-title">Retention Health Gauge</h3>
                 <p class="card-sub">Live survival ratio of all registered Penguin accounts</p>
               </div>
@@ -902,11 +918,11 @@
           <article class="card liquid-glass">
             <div class="card-head">
               <div>
-                <span class="section-tag tag-orchid">Churn Demographics</span>
+                <span class="section-tag">Churn Demographics</span>
                 <h3 class="card-title">Deleted Accounts by Gender</h3>
                 <p class="card-sub">Demographic split of members who left</p>
               </div>
-              <span class="badge-pill badge-violet">DB Trigger Armed</span>
+              <span class="badge-pill">DB Trigger Armed</span>
             </div>
             <div class="chart-box chart-bar-box">
               <canvas id="chart-del-gender"></canvas>
@@ -960,12 +976,12 @@
               <div class="queue-radar-core" id="safety-kpi-queue">0</div>
             </div>
             <div>
-              <span class="section-tag tag-violet">Real-Time Pairing</span>
+              <span class="section-tag">Real-Time Pairing</span>
               <h3 class="card-title" style="font-size:19px;margin-top:4px">Live Matching Queue Indicator</h3>
               <p class="card-sub" id="queue-liquidity-copy">Monitoring active matchmaking heartbeats within the last 2 minutes.</p>
               <div class="queue-pills-row">
                 <span class="delta-pill pill-emerald" id="safety-online-pool">0 online members</span>
-                <span class="delta-pill pill-violet" id="safety-voice-pill">0 voice calls &middot; 0.0m</span>
+                <span class="delta-pill" id="safety-voice-pill">0 voice calls &middot; 0.0m</span>
                 <span class="delta-pill pill-cyan" id="safety-blocks-pill">0 shielded pairs</span>
               </div>
             </div>
