@@ -6,6 +6,7 @@
   <title>Reset Password — Penguin</title>
   <meta name="description" content="Reset your Penguin account password securely." />
   <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://yeydspjcnjvpxivgodmy.supabase.co; base-uri 'self'; form-action 'self';" />
   <link rel="canonical" href="https://penguin-app.github.io/reset-password/" />
   <script>
     (function () {
@@ -22,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
 
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" integrity="sha384-YieCqqg9gQufX7+5HcFvCEg/n3KUEdl8/Jb+A6J0npf1mB740VayvwKjTrtCeUoy" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -376,7 +377,7 @@
         <label class="field">
           <span class="field-label">New Password</span>
           <div class="input-wrap">
-            <input id="new-password" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" />
+            <input id="new-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
             <button type="button" class="eye-btn" data-toggle="new-password" aria-label="Show password">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
@@ -390,7 +391,7 @@
         <label class="field">
           <span class="field-label">Confirm New Password</span>
           <div class="input-wrap">
-            <input id="confirm-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Re-enter your new password" />
+            <input id="confirm-password" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter your new password" />
             <button type="button" class="eye-btn" data-toggle="confirm-password" aria-label="Show confirm password">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
@@ -447,7 +448,7 @@
         <label class="field">
           <span class="field-label">New Password</span>
           <div class="input-wrap">
-            <input id="otp-new-password" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" />
+            <input id="otp-new-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
             <button type="button" class="eye-btn" data-toggle="otp-new-password" aria-label="Show password">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
@@ -666,8 +667,8 @@
 
           const pw = $('new-password').value;
           const confirm = $('confirm-password').value;
-          if (pw.length < 6) {
-            setAlert('Password must be at least 6 characters long.');
+          if (pw.length < 8) {
+            setAlert('Password must be at least 8 characters long.');
             return;
           }
           if (pw !== confirm) {
@@ -723,8 +724,8 @@
             setAlert('Please enter both your email and the recovery code.');
             return;
           }
-          if (pw.length < 6) {
-            setAlert('Password must be at least 6 characters long.');
+          if (pw.length < 8) {
+            setAlert('Password must be at least 8 characters long.');
             return;
           }
 
