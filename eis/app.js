@@ -57,7 +57,14 @@
     data: null,
     insights: null,
     insightsDegraded: false,
-    broadcastInfo: { total_users: 0, push_users: 0, broadcasts: [] },
+    broadcastInfo: { total_users: 0, push_users: 0, broadcasts: [], direct_messages: [] },
+    serverClockOffsetMs: 0,
+    countdownTimer: null,
+    dispatchingIds: new Set(),
+    activeDrawerUserId: null,
+    selectedBroadcastDelay: 3,
+    selectedDirectDelay: 3,
+    selectedModAction: 'warn',
     user: null,
     refreshTimer: null,
     loading: false,
@@ -73,6 +80,8 @@
       reportsStatus: 'all',
       deletionsSearch: '',
       deletionsGender: 'all',
+      directSearch: '',
+      directFilter: 'all',
     },
   };
 
@@ -468,7 +477,73 @@
       reports: asArray(r.reports),
       deletions: asArray(r.deletions),
       blocks: asArray(r.blocks),
+      moderation_actions: asArray(r.moderation_actions),
     };
+  }
+
+  function serverNowMs() {
+    return Date.now() + (state.serverClockOffsetMs || 0);
+  }
+
+  function effectiveModerationStatus(u) {
+    if (!u) return 'active';
+    const raw = String(u.moderation_status || u.reported_moderation_status || 'active').toLowerCase();
+    const until = u.banned_until || u.reported_banned_until || null;
+    if (raw === 'banned') return 'banned';
+    if (raw === 'suspended') {
+      if (!until) return 'suspended';
+      return new Date(until).getTime() > serverNowMs() ? 'suspended' : 'active';
+    }
+    if (raw === 'warned') return 'warned';
+    return 'active';
+  }
+
+  function moderationBadgeHtml(u, includeActive = false) {
+    if (!u) return '';
+    const st = effectiveModerationStatus(u);
+    const src = String(u.ban_source || u.reported_ban_source || '').toLowerCase();
+    const warnCnt = Number(u.warning_count ?? u.reported_warning_count ?? 0);
+    const appealSt = String(u.appeal_status || u.reported_appeal_status || '').toLowerCase();
+    const parts = [];
+
+    if (st === 'banned') {
+      parts.push(
+        src === 'anti_mod'
+          ? '<span class="chip chip-rose">Modded APK Ban</span>'
+          : '<span class="chip chip-rose">Permanently Banned</span>'
+      );
+    } else if (st === 'suspended') {
+      parts.push('<span class="chip chip-amber">Suspended</span>');
+    } else if (st === 'warned' || warnCnt > 0) {
+      parts.push(`<span class="chip chip-amber">Warned (${fmtNumber(Math.max(1, warnCnt))})</span>`);
+    } else if (includeActive) {
+      parts.push('<span class="chip chip-emerald">Good Standing</span>');
+    }
+
+    if (appealSt === 'pending') {
+      parts.push('<span class="chip chip-violet">Appeal Pending</span>');
+    }
+    return parts.join(' ');
+  }
+
+  function formatCountdownMs(ms) {
+    const clamped = Math.max(0, Math.ceil(ms / 1000));
+    const mins = Math.floor(clamped / 60);
+    const secs = clamped % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function formatModActionLabel(action) {
+    const a = String(action || '').toLowerCase();
+    if (a === 'warn') return 'Official Warning';
+    if (a === 'suspend_24h') return 'Suspended 24h';
+    if (a === 'suspend_3d') return 'Suspended 3d';
+    if (a === 'suspend_7d') return 'Suspended 7d';
+    if (a === 'suspend_30d') return 'Suspended 30d';
+    if (a === 'ban') return 'Permanent Ban';
+    if (a === 'unban') return 'Access Restored';
+    if (a === 'reject_appeal') return 'Appeal Upheld';
+    return action || 'Moderation';
   }
 
   function deriveFunnelFromOverview(ov) {
@@ -608,6 +683,17 @@
         created_at: days(16),
         reports_received: 2,
         reports_filed: 0,
+        moderation_status: 'suspended',
+        banned_until: new Date(now + 22 * 3600 * 1000).toISOString(),
+        ban_reason: 'Spam or off-platform solicitation — pasting external link repeatedly.',
+        ban_source: 'admin',
+        banned_at: hrs(2),
+        warning_count: 1,
+        tamper_strikes: 0,
+        appeal_status: 'pending',
+        appeal_message:
+          'Hi Penguin team, I shared our university study group link once and did not realize external links were restricted. I will keep chats strictly on Penguin — please review.',
+        appeal_submitted_at: hrs(0.6),
       },
       {
         id: 'e55b7a50-67f2-4d39-99b4-05f98a220105',
@@ -621,6 +707,30 @@
         created_at: days(9),
         reports_received: 0,
         reports_filed: 1,
+        moderation_status: 'active',
+        warning_count: 0,
+      },
+      {
+        id: 'f44a6b60-12e3-4c88-90c1-06f98a220106',
+        display_name: 'Brian Kasozi',
+        email: 'brian.kasozi@gmail.com',
+        gender: 'Male',
+        age: 25,
+        image_url: '',
+        is_online: false,
+        last_seen: hrs(1.2),
+        created_at: days(7),
+        reports_received: 1,
+        reports_filed: 0,
+        moderation_status: 'banned',
+        banned_until: null,
+        ban_reason:
+          'Unofficial or modified Penguin app / suspicious activity detected. Download the official app from penguin-app.github.io.',
+        ban_source: 'anti_mod',
+        banned_at: hrs(1.1),
+        warning_count: 0,
+        tamper_strikes: 1,
+        appeal_status: null,
       },
     ];
 
@@ -631,13 +741,16 @@
         online_now: 9,
         new_7d: 14,
         new_30d: 48,
+        restricted_users: 2,
+        tamper_bans: 1,
+        pending_appeals: 1,
         deleted_total: 2,
         deleted_30d: 2,
         avg_days_before_leaving: 4.5,
         retention_pct: 96.0,
-        open_reports: 2,
-        total_reports: 3,
-        unique_reported_users: 1,
+        open_reports: 3,
+        total_reports: 4,
+        unique_reported_users: 2,
         unique_reporters: 3,
         total_blocks: 3,
         total_chats: 84,
@@ -681,10 +794,30 @@
       ],
       report_reasons: [
         { reason: 'Spam or off-platform solicitation', count: 2 },
+        { reason: 'Unofficial / Modded APK Detected', count: 1 },
         { reason: 'Rude language during anonymous chat', count: 1 },
       ],
       users,
       reports: [
+        {
+          id: 'rep-demo-0',
+          status: 'open',
+          reason: 'Unofficial / Modded APK Detected',
+          admin_notes: 'Auto-Ban Shield: modified_signature (pkg=com.example.penguin_app)',
+          created_at: hrs(1.1),
+          reviewed_at: null,
+          reporter_id: users[5].id,
+          reporter_name: 'Brian Kasozi',
+          reporter_email: 'brian.kasozi@gmail.com',
+          reported_user_id: users[5].id,
+          reported_name: 'Brian Kasozi',
+          reported_email: 'brian.kasozi@gmail.com',
+          reported_gender: 'Male',
+          reported_is_active: true,
+          reported_total_reports: 1,
+          reported_moderation_status: 'banned',
+          reported_ban_source: 'anti_mod',
+        },
         {
           id: 'rep-demo-1',
           status: 'open',
@@ -701,6 +834,11 @@
           reported_gender: 'Male',
           reported_is_active: true,
           reported_total_reports: 2,
+          reported_moderation_status: 'suspended',
+          reported_banned_until: users[3].banned_until,
+          reported_warning_count: 1,
+          reported_appeal_status: 'pending',
+          reported_appeal_message: users[3].appeal_message,
         },
         {
           id: 'rep-demo-2',
@@ -718,6 +856,37 @@
           reported_gender: 'Male',
           reported_is_active: true,
           reported_total_reports: 2,
+          reported_moderation_status: 'suspended',
+          reported_banned_until: users[3].banned_until,
+          reported_warning_count: 1,
+          reported_appeal_status: 'pending',
+          reported_appeal_message: users[3].appeal_message,
+        },
+      ],
+      moderation_actions: [
+        {
+          id: 'ma-demo-1',
+          target_uid: users[5].id,
+          target_name: 'Brian Kasozi',
+          target_email: 'brian.kasozi@gmail.com',
+          admin_email: 'Anti-Mod Shield (Automated)',
+          action: 'ban',
+          reason: 'Auto-Ban Shield: modified_signature (pkg=com.example.penguin_app)',
+          duration_hours: null,
+          banned_until: null,
+          created_at: hrs(1.1),
+        },
+        {
+          id: 'ma-demo-2',
+          target_uid: users[3].id,
+          target_name: 'Kelvin Ochieng',
+          target_email: 'kelvin.ochieng@outlook.com',
+          admin_email: 'sergiobrey7@gmail.com',
+          action: 'suspend_24h',
+          reason: 'Spam or off-platform solicitation — pasting external link repeatedly.',
+          duration_hours: 24,
+          banned_until: users[3].banned_until,
+          created_at: hrs(2.0),
         },
       ],
       deletions: [
@@ -843,12 +1012,82 @@
         {
           id: 'bcast-demo-1',
           admin_email: 'sergiobrey7@gmail.com',
-          title: 'Penguin Alpha v1.0.6 Live',
-          body: 'Automatic frosted in-app updates, crisp voice recorder cancel/re-record, and smoother 120Hz chat physics are live.',
+          title: 'Penguin Alpha v1.0.8 Live',
+          body: 'Zero-trust anti-mod shield, smoother 120Hz chat physics, and automatic frosted in-app updates are live.',
+          status: 'sent',
+          delay_minutes: 3,
+          send_push: true,
           recipients_count: 48,
           push_tokens_count: 39,
           push_sent_count: 39,
+          sent_at: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
           created_at: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+        },
+      ],
+      direct_messages: [
+        {
+          id: 'dm-demo-1',
+          target_uid: overview.users[3].id,
+          target_name: 'Kelvin Ochieng',
+          target_email: 'kelvin.ochieng@outlook.com',
+          direction: 'inbound',
+          kind: 'appeal',
+          admin_email: 'Member Appeal',
+          title: 'Account Review / Unban Request',
+          body: overview.users[3].appeal_message,
+          status: 'sent',
+          send_push: false,
+          push_delivered: false,
+          sent_at: new Date(Date.now() - 36 * 60 * 1000).toISOString(),
+          created_at: new Date(Date.now() - 36 * 60 * 1000).toISOString(),
+        },
+        {
+          id: 'dm-demo-2',
+          target_uid: overview.users[3].id,
+          target_name: 'Kelvin Ochieng',
+          target_email: 'kelvin.ochieng@outlook.com',
+          direction: 'outbound',
+          kind: 'suspension',
+          admin_email: 'sergiobrey7@gmail.com',
+          title: 'Account Temporarily Suspended',
+          body: 'Your Penguin account has been suspended for 24 hours. Reason: Spam or off-platform solicitation — pasting external link repeatedly.',
+          status: 'sent',
+          send_push: true,
+          push_delivered: true,
+          sent_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+          created_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+        },
+        {
+          id: 'dm-demo-3',
+          target_uid: overview.users[5].id,
+          target_name: 'Brian Kasozi',
+          target_email: 'brian.kasozi@gmail.com',
+          direction: 'outbound',
+          kind: 'ban',
+          admin_email: 'Anti-Mod Shield',
+          title: 'Account Restricted — Unofficial App Detected',
+          body: 'Unofficial or modified Penguin app / suspicious activity detected. Download the official app from penguin-app.github.io.',
+          status: 'sent',
+          send_push: false,
+          push_delivered: false,
+          sent_at: new Date(Date.now() - 66 * 60 * 1000).toISOString(),
+          created_at: new Date(Date.now() - 66 * 60 * 1000).toISOString(),
+        },
+        {
+          id: 'dm-demo-4',
+          target_uid: overview.users[0].id,
+          target_name: 'Nadia Namukasa',
+          target_email: 'nadia.namukasa@mak.ac.ug',
+          direction: 'outbound',
+          kind: 'direct',
+          admin_email: 'sergiobrey7@gmail.com',
+          title: 'Thank You for Your Safety Report',
+          body: 'Thanks Nadia! Penguin Trust & Safety reviewed your report and took enforcement action.',
+          status: 'sent',
+          send_push: true,
+          push_delivered: true,
+          sent_at: new Date(Date.now() - 110 * 60 * 1000).toISOString(),
+          created_at: new Date(Date.now() - 110 * 60 * 1000).toISOString(),
         },
       ],
     };
@@ -1000,16 +1239,25 @@
       }
 
       if (bcRes.status === 'fulfilled' && !bcRes.value.error && bcRes.value.data) {
+        const bcPayload = bcRes.value.data;
+        if (bcPayload.server_now) {
+          const srvMs = new Date(bcPayload.server_now).getTime();
+          if (Number.isFinite(srvMs)) {
+            state.serverClockOffsetMs = srvMs - Date.now();
+          }
+        }
         state.broadcastInfo = {
-          total_users: Number(bcRes.value.data.total_users ?? overview.kpis?.total_users ?? 0),
-          push_users: Number(bcRes.value.data.push_users ?? 0),
-          broadcasts: asArray(bcRes.value.data.broadcasts),
+          total_users: Number(bcPayload.total_users ?? overview.kpis?.total_users ?? 0),
+          push_users: Number(bcPayload.push_users ?? 0),
+          broadcasts: asArray(bcPayload.broadcasts),
+          direct_messages: asArray(bcPayload.direct_messages),
         };
       } else {
         state.broadcastInfo = {
           total_users: Number(overview.kpis?.total_users ?? 0),
           push_users: 0,
           broadcasts: asArray(state.broadcastInfo?.broadcasts),
+          direct_messages: asArray(state.broadcastInfo?.direct_messages),
         };
       }
 
@@ -1137,9 +1385,11 @@
     bugBadge.classList.toggle('pill-alert', newBugs > 0);
 
     const openRep = Number(d.kpis.open_reports || 0);
+    const pendingApp = Number(d.kpis.pending_appeals || 0);
+    const modAlertTotal = openRep + pendingApp;
     const repBadge = $('nav-badge-reports');
-    repBadge.textContent = fmtNumber(openRep);
-    repBadge.classList.toggle('hidden', openRep === 0);
+    repBadge.textContent = fmtNumber(modAlertTotal);
+    repBadge.classList.toggle('hidden', modAlertTotal === 0);
 
     renderExecutiveSignals(d, ins);
     renderOverview(d, ins);
@@ -1149,6 +1399,11 @@
     renderDeletionsSection(d);
     renderSafetySection(d);
     renderBroadcastSection(d);
+    syncCountdownLoop();
+
+    if (state.activeDrawerUserId && !$('user-drawer')?.classList.contains('hidden')) {
+      openUserDrawer(state.activeDrawerUserId);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1904,7 +2159,11 @@
 
     let rows = all.filter((u) => {
       if (g !== 'all' && (u.gender || 'Unspecified') !== g) return false;
+      const modSt = effectiveModerationStatus(u);
       if (st === 'online' && !u.is_online) return false;
+      if (st === 'restricted' && modSt !== 'banned' && modSt !== 'suspended') return false;
+      if (st === 'appeals' && String(u.appeal_status || '').toLowerCase() !== 'pending') return false;
+      if (st === 'warned' && modSt !== 'warned' && Number(u.warning_count || 0) === 0) return false;
       if (st === 'reported' && Number(u.reports_received || 0) === 0) return false;
       if (st === 'reporter' && Number(u.reports_filed || 0) === 0) return false;
       if (q) {
@@ -1982,10 +2241,13 @@
             <td>${genderBadgeHtml(u.gender)}</td>
             <td>${u.age !== null && u.age !== undefined ? escapeHtml(u.age) : '—'}</td>
             <td>
-              <span class="presence-badge">
-                <span class="presence-dot ${u.is_online ? 'online' : ''}"></span>
-                <span>${u.is_online ? 'Online' : 'Registered'}</span>
-              </span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <span class="presence-badge">
+                  <span class="presence-dot ${u.is_online ? 'online' : ''}"></span>
+                  <span>${u.is_online ? 'Online' : 'Registered'}</span>
+                </span>
+                ${moderationBadgeHtml(u, false)}
+              </div>
             </td>
             <td class="num">${
               repCnt > 0
@@ -2001,6 +2263,7 @@
   function openUserDrawer(userId) {
     const u = asArray(state.data?.users).find((x) => String(x.id) === String(userId));
     if (!u) return;
+    state.activeDrawerUserId = String(u.id);
 
     const userReports = asArray(state.data?.reports).filter(
       (r) => String(r.reported_user_id) === String(userId) || String(r.reporter_id) === String(userId)
@@ -2008,6 +2271,13 @@
     const userBugs = asArray(state.insights?.bug_reports).filter(
       (b) => String(b.user_id) === String(userId)
     );
+    const userOfficialThread = asArray(state.broadcastInfo?.direct_messages).filter(
+      (dm) => String(dm.target_uid) === String(userId)
+    );
+
+    const modSt = effectiveModerationStatus(u);
+    const isRestricted = modSt === 'banned' || modSt === 'suspended';
+    const hasPendingAppeal = String(u.appeal_status || '').toLowerCase() === 'pending';
 
     const img = safeImageUrl(u.image_url);
     const initial = escapeHtml((u.display_name || 'P').trim().slice(0, 1).toUpperCase());
@@ -2027,9 +2297,48 @@
             <span class="chip ${u.is_online ? 'chip-emerald' : ''}">${
               u.is_online ? 'Online' : 'Registered'
             }</span>
+            ${moderationBadgeHtml(u, true)}
           </div>
         </div>
       </div>
+
+      ${
+        isRestricted || hasPendingAppeal
+          ? `<div class="mod-appeal-box">
+              <div class="mod-appeal-lbl">${
+                modSt === 'banned'
+                  ? u.ban_source === 'anti_mod'
+                    ? 'Auto-Banned (Unofficial / Modded APK)'
+                    : 'Permanently Banned'
+                  : modSt === 'suspended'
+                    ? `Suspended Until ${fmtDateTime(u.banned_until)}`
+                    : 'Account Review Request'
+              }</div>
+              ${
+                u.ban_reason
+                  ? `<div style="font-size:12.4px;margin-bottom:${
+                      hasPendingAppeal ? '8px' : '0'
+                    }"><strong>Reason:</strong> ${escapeHtml(u.ban_reason)}</div>`
+                  : ''
+              }
+              ${
+                hasPendingAppeal
+                  ? `<div class="mod-appeal-copy" style="padding-top:6px;border-top:1px solid var(--divider)"><strong>Member Appeal:</strong> &ldquo;${escapeHtml(
+                      u.appeal_message || ''
+                    )}&rdquo;</div>
+                    <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-xs btn-emerald" data-quick-mod-uid="${escapeHtml(
+                        u.id
+                      )}" data-quick-mod-action="unban">Approve &amp; Unban</button>
+                      <button type="button" class="btn btn-xs btn-ghost" data-quick-mod-uid="${escapeHtml(
+                        u.id
+                      )}" data-quick-mod-action="reject_appeal">Reject Appeal</button>
+                    </div>`
+                  : ''
+              }
+            </div>`
+          : ''
+      }
 
       <div class="drawer-grid">
         <div class="drawer-stat">
@@ -2041,21 +2350,93 @@
           <div class="drawer-stat-val" style="font-size:14px">${fmtDate(u.created_at)}</div>
         </div>
         <div class="drawer-stat" style="grid-column: span 2">
-          <div class="drawer-stat-lbl">Safety Flags</div>
-          <div class="drawer-stat-val" style="font-size:14.5px">${fmtNumber(
+          <div class="drawer-stat-lbl">Safety &amp; Warnings</div>
+          <div class="drawer-stat-val" style="font-size:14.2px">${fmtNumber(
             u.reports_received
-          )} received · ${fmtNumber(u.reports_filed)} filed</div>
+          )} reports · ${fmtNumber(u.warning_count || 0)} warnings · ${fmtNumber(
+            u.tamper_strikes || 0
+          )} tamper strikes</div>
         </div>
       </div>
 
-      <button
-        type="button"
-        class="btn btn-primary btn-block"
-        data-official-msg-uid="${escapeHtml(u.id)}"
-        data-official-msg-name="${escapeHtml(u.display_name || u.email || 'Member')}"
-      >
-        Send Message via Penguin Official Chat
-      </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-official-msg-uid="${escapeHtml(u.id)}"
+          data-official-msg-name="${escapeHtml(u.display_name || u.email || 'Member')}"
+        >
+          Send Official Msg
+        </button>
+        <button
+          type="button"
+          class="btn ${isRestricted ? 'btn-emerald' : 'btn-rose'}"
+          data-open-moderate-uid="${escapeHtml(u.id)}"
+          data-open-moderate-action="${isRestricted ? 'unban' : 'warn'}"
+        >
+          ${isRestricted ? 'Review / Unban…' : 'Moderate Account…'}
+        </button>
+      </div>
+
+      <div>
+        <div class="drawer-stat-lbl" style="margin-bottom:8px">Penguin &harr; ${escapeHtml(
+          (u.display_name || 'Member').split(' ')[0]
+        )} Official Conversation (${userOfficialThread.length})</div>
+        ${
+          userOfficialThread.length === 0
+            ? '<div class="muted">No 1-on-1 Penguin Official messages or appeals recorded with this member yet.</div>'
+            : `<div class="official-thread">${userOfficialThread
+                .map((dm) => {
+                  const isInbound = dm.direction === 'inbound' || dm.kind === 'appeal';
+                  const isSched = dm.status === 'scheduled';
+                  const isCanc = dm.status === 'cancelled';
+                  const remMs = isSched
+                    ? new Date(dm.scheduled_for).getTime() - serverNowMs()
+                    : 0;
+                  const statusBadge = isSched
+                    ? `<span class="countdown-pill"><span class="countdown-dot"></span><span data-countdown-until="${escapeHtml(
+                        dm.scheduled_for
+                      )}">${formatCountdownMs(remMs)}</span></span>`
+                    : isCanc
+                      ? '<span class="chip">Cancelled</span>'
+                      : isInbound
+                        ? '<span class="chip chip-violet">Member Appeal</span>'
+                        : `<span class="chip chip-emerald">Sent${
+                            dm.push_delivered ? ' · Push' : ''
+                          }</span>`;
+                  return `
+                    <div class="official-msg-item ${isInbound ? 'inbound-appeal' : ''} ${
+                      isCanc ? 'msg-cancelled' : ''
+                    }">
+                      <div class="official-msg-head">
+                        <span class="official-msg-title">${
+                          isInbound ? '&larr; ' : 'Penguin &rarr; '
+                        }${escapeHtml(dm.title)}</span>
+                        ${statusBadge}
+                      </div>
+                      <div class="official-msg-body">${escapeHtml(dm.body)}</div>
+                      <div class="official-msg-meta">
+                        <span>${escapeHtml(dm.admin_email || 'Penguin')} · ${fmtDateTime(
+                          dm.sent_at || dm.created_at
+                        )}</span>
+                        ${
+                          isSched
+                            ? `<span style="display:flex;gap:6px">
+                                <button type="button" class="btn btn-xs btn-rose" data-cancel-direct="${escapeHtml(
+                                  dm.id
+                                )}">Cancel</button>
+                                <button type="button" class="btn btn-xs btn-ghost" data-sendnow-direct="${escapeHtml(
+                                  dm.id
+                                )}">Send Now</button>
+                              </span>`
+                            : ''
+                        }
+                      </div>
+                    </div>`;
+                })
+                .join('')}</div>`
+        }
+      </div>
 
       <div class="drawer-stat">
         <div class="drawer-stat-lbl">Account UUID</div>
@@ -2090,7 +2471,7 @@
       </div>
 
       <div>
-        <div class="drawer-stat-lbl" style="margin-bottom:8px">Moderation History (${
+        <div class="drawer-stat-lbl" style="margin-bottom:8px">Safety Reports History (${
           userReports.length
         })</div>
         ${
@@ -2122,6 +2503,7 @@
   }
 
   function closeUserDrawer() {
+    state.activeDrawerUserId = null;
     $('drawer-backdrop').classList.add('hidden');
     $('user-drawer').classList.add('hidden');
     $('user-drawer').setAttribute('aria-hidden', 'true');
@@ -2443,6 +2825,33 @@
     }
 
     const uniqueReportersCount = Number(k.unique_reporters ?? seenReporters.size);
+    const allUsers = asArray(d.users);
+    const restrictedMembers = allUsers.filter((u) => {
+      const st = effectiveModerationStatus(u);
+      return (
+        st === 'banned' ||
+        st === 'suspended' ||
+        String(u.appeal_status || '').toLowerCase() === 'pending'
+      );
+    });
+    const pendingAppealsCount =
+      k.pending_appeals !== undefined
+        ? Number(k.pending_appeals)
+        : allUsers.filter((u) => String(u.appeal_status || '').toLowerCase() === 'pending').length;
+    const tamperBansCount =
+      k.tamper_bans !== undefined
+        ? Number(k.tamper_bans)
+        : allUsers.filter(
+            (u) => effectiveModerationStatus(u) === 'banned' && u.ban_source === 'anti_mod'
+          ).length;
+    const restrictedCount =
+      k.restricted_users !== undefined
+        ? Number(k.restricted_users)
+        : allUsers.filter((u) => {
+            const st = effectiveModerationStatus(u);
+            return st === 'banned' || st === 'suspended';
+          }).length;
+
     $('rep-kpi-open').textContent = fmtNumber(k.open_reports);
     $('rep-kpi-total').textContent = fmtNumber(k.total_reports);
     $('rep-kpi-unique').textContent = fmtNumber(k.unique_reported_users);
@@ -2451,9 +2860,136 @@
         k.unique_reported_users
       )} distinct accounts reported`;
     }
-    if ($('rep-kpi-reporters')) $('rep-kpi-reporters').textContent = fmtNumber(uniqueReportersCount);
-    if ($('rep-kpi-blocks-sub')) {
-      $('rep-kpi-blocks-sub').textContent = `${fmtNumber(k.total_blocks)} peer blocks recorded`;
+    if ($('rep-kpi-restricted')) {
+      $('rep-kpi-restricted').textContent = fmtNumber(restrictedCount);
+    }
+    if ($('rep-kpi-appeals-sub')) {
+      $('rep-kpi-appeals-sub').textContent = `${fmtNumber(
+        pendingAppealsCount
+      )} pending appeals · ${fmtNumber(tamperBansCount)} anti-mod bans`;
+    }
+    if ($('rep-kpi-reporters')) {
+      $('rep-kpi-reporters').textContent = `${fmtNumber(uniqueReportersCount)} reporters`;
+    }
+    if ($('appeals-count-pill')) {
+      $('appeals-count-pill').textContent = `${fmtNumber(restrictedMembers.length)} active`;
+    }
+
+    const appealsEl = $('appeals-restricted-list');
+    if (appealsEl) {
+      const sortedRestricted = [...restrictedMembers].sort((a, b) => {
+        const aApp = String(a.appeal_status || '') === 'pending' ? 1 : 0;
+        const bApp = String(b.appeal_status || '') === 'pending' ? 1 : 0;
+        if (aApp !== bApp) return bApp - aApp;
+        return new Date(b.banned_at || b.created_at || 0) - new Date(a.banned_at || a.created_at || 0);
+      });
+
+      appealsEl.innerHTML =
+        sortedRestricted.length === 0
+          ? '<div class="empty-state"><div class="empty-state-title">No suspended/banned accounts or pending appeals</div><div>Temporary suspensions, permanent bans, modded-APK auto-bans, and member review appeals appear here.</div></div>'
+          : sortedRestricted
+              .slice(0, 10)
+              .map((u) => {
+                const hasAppeal = String(u.appeal_status || '') === 'pending';
+                const modSt = effectiveModerationStatus(u);
+                return `
+                  <div class="compact-item" style="flex-direction:column;align-items:stretch;gap:8px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+                      <div>
+                        <button type="button" class="link-btn" style="padding:0;font-size:13.8px" data-inspect-user="${escapeHtml(
+                          u.id
+                        )}">${escapeHtml(u.display_name || 'Member')}</button>
+                        <div class="user-email">${escapeHtml(u.email || '')}${
+                          modSt === 'suspended' && u.banned_until
+                            ? ` · Lifts ${fmtDateTime(u.banned_until)}`
+                            : ''
+                        }</div>
+                      </div>
+                      <div style="display:flex;gap:5px;flex-wrap:wrap">${moderationBadgeHtml(
+                        u,
+                        false
+                      )}</div>
+                    </div>
+                    ${
+                      u.ban_reason
+                        ? `<div class="muted" style="font-size:12px"><strong>Reason:</strong> ${escapeHtml(
+                            u.ban_reason
+                          )}</div>`
+                        : ''
+                    }
+                    ${
+                      hasAppeal
+                        ? `<div class="mod-appeal-box" style="padding:8px 11px">
+                            <div class="mod-appeal-lbl">Incoming Review Appeal</div>
+                            <div class="mod-appeal-copy" style="font-size:12.2px">&ldquo;${escapeHtml(
+                              u.appeal_message || ''
+                            )}&rdquo;</div>
+                          </div>`
+                        : ''
+                    }
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                      <button type="button" class="btn btn-xs btn-ghost" data-inspect-user="${escapeHtml(
+                        u.id
+                      )}">Official Thread</button>
+                      <button type="button" class="btn btn-xs btn-emerald" data-open-moderate-uid="${escapeHtml(
+                        u.id
+                      )}" data-open-moderate-action="unban">Unban / Restore</button>
+                      ${
+                        hasAppeal
+                          ? `<button type="button" class="btn btn-xs btn-amber" data-open-moderate-uid="${escapeHtml(
+                              u.id
+                            )}" data-open-moderate-action="reject_appeal">Reject Appeal</button>`
+                          : `<button type="button" class="btn btn-xs btn-rose" data-open-moderate-uid="${escapeHtml(
+                              u.id
+                            )}" data-open-moderate-action="ban">Modify Action…</button>`
+                      }
+                    </div>
+                  </div>`;
+              })
+              .join('');
+    }
+
+    const auditEl = $('moderation-audit-list');
+    if (auditEl) {
+      const actions = asArray(d.moderation_actions).slice(0, 8);
+      auditEl.innerHTML =
+        actions.length === 0
+          ? '<div class="empty-state"><div class="empty-state-title">No enforcement actions recorded yet</div><div>Warnings, timed suspensions, bans, and restorations are audited here automatically.</div></div>'
+          : actions
+              .map((ma) => {
+                const act = String(ma.action || '').toLowerCase();
+                const chipCls =
+                  act === 'ban'
+                    ? 'chip-rose'
+                    : act === 'unban'
+                      ? 'chip-emerald'
+                      : 'chip-amber';
+                const canInspect = ma.target_uid && knownUsers.has(String(ma.target_uid));
+                return `
+                  <div class="compact-item">
+                    <div style="min-width:0">
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                        ${
+                          canInspect
+                            ? `<button type="button" class="link-btn" style="padding:0;font-size:13.2px" data-inspect-user="${escapeHtml(
+                                ma.target_uid
+                              )}">${escapeHtml(ma.target_name || 'Member')}</button>`
+                            : `<span class="user-name">${escapeHtml(
+                                ma.target_name || 'Member'
+                              )}</span>`
+                        }
+                        <span class="chip ${chipCls}">${escapeHtml(
+                          formatModActionLabel(ma.action)
+                        )}</span>
+                      </div>
+                      <div class="user-email">${escapeHtml(ma.reason || '')}</div>
+                      <div class="muted" style="font-size:11px;margin-top:2px">By ${escapeHtml(
+                        ma.admin_email || 'Admin'
+                      )} · ${fmtRelative(ma.created_at)}</div>
+                    </div>
+                  </div>`;
+              })
+              .join('');
     }
 
     const reasons = asArray(d.report_reasons);
@@ -2608,8 +3144,9 @@
                   }
                   ${genderBadgeHtml(r.reported_gender)}
                   <span class="chip ${r.reported_is_active ? 'chip-emerald' : 'chip-rose'}">${
-                    r.reported_is_active ? 'Active Account' : 'Deleted Account'
+                    r.reported_is_active ? 'Registered' : 'Deleted Account'
                   }</span>
+                  ${moderationBadgeHtml(r, false)}
                   <span class="chip ${isRepeat ? 'chip-rose' : 'chip-amber'}">${fmtNumber(
                     repTotal
                   )} total</span>
@@ -2640,7 +3177,14 @@
               <div class="action-btns">
                 ${
                   canInspect
-                    ? `<button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
+                    ? `<button type="button" class="btn btn-xs btn-rose" data-open-moderate-uid="${escapeHtml(
+                        r.reported_user_id
+                      )}" data-open-moderate-report="${escapeHtml(
+                        idStr
+                      )}" data-open-moderate-reason="${escapeHtml(
+                        r.reason || ''
+                      )}">Moderate Account…</button>
+                      <button type="button" class="btn btn-xs btn-ghost" data-official-msg-uid="${escapeHtml(
                         r.reported_user_id
                       )}" data-official-msg-name="${escapeHtml(
                         r.reported_name
@@ -2659,9 +3203,6 @@
                 <button type="button" class="btn btn-xs btn-cyan" data-mod-status="reviewed" data-mod-id="${escapeHtml(
                   idStr
                 )}">Mark Reviewed</button>
-                <button type="button" class="btn btn-xs btn-rose" data-mod-status="action_taken" data-mod-id="${escapeHtml(
-                  idStr
-                )}">Action Taken</button>
                 <button type="button" class="btn btn-xs btn-ghost" data-mod-status="dismissed" data-mod-id="${escapeHtml(
                   idStr
                 )}">Dismiss</button>
@@ -2970,44 +3511,498 @@
     box.classList.remove('hidden');
   }
 
+  function syncBroadcastSubmitCopy() {
+    const btn = $('bcast-submit');
+    const lbl = btn?.querySelector('.btn-label');
+    const hint = $('bcast-delay-hint');
+    const d = Number(state.selectedBroadcastDelay ?? 3);
+    if (lbl && !btn.disabled) {
+      lbl.textContent =
+        d > 0
+          ? `Queue Broadcast (${d}-Min Cancel Window)`
+          : 'Broadcast Official Alert Immediately';
+    }
+    if (hint) {
+      hint.innerHTML =
+        d > 0
+          ? `Holds for <strong>${d} minutes</strong> with a live one-click <strong>Cancel</strong> countdown before broadcasting to everyone (still dispatches automatically on the server if you close this tab).`
+          : 'Dispatches immediately to every Penguin member without a cancel grace period.';
+    }
+  }
+
+  function renderPendingDispatchBanner() {
+    const wrap = $('pending-dispatch-banner');
+    if (!wrap) return;
+    const schedBcasts = asArray(state.broadcastInfo?.broadcasts).filter(
+      (b) => b.status === 'scheduled'
+    );
+    const schedDirects = asArray(state.broadcastInfo?.direct_messages).filter(
+      (dm) => dm.status === 'scheduled'
+    );
+
+    if (schedBcasts.length === 0 && schedDirects.length === 0) {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
+      return;
+    }
+
+    const cardsHtml = [
+      ...schedBcasts.map((b) => {
+        const remMs = new Date(b.scheduled_for).getTime() - serverNowMs();
+        return `
+          <div class="pending-dispatch-card">
+            <div class="pending-dispatch-left">
+              <span class="countdown-pill">
+                <span class="countdown-dot"></span>
+                <span data-countdown-until="${escapeHtml(b.scheduled_for)}">${formatCountdownMs(
+                  remMs
+                )}</span>
+              </span>
+              <div style="min-width:0">
+                <div class="user-name">Global Broadcast Queued: ${escapeHtml(b.title)}</div>
+                <div class="user-email" style="margin-top:2px">${escapeHtml(b.body)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn btn-xs btn-rose" data-cancel-bcast="${escapeHtml(
+                b.id
+              )}">Cancel Broadcast</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-sendnow-bcast="${escapeHtml(
+                b.id
+              )}">Send Right Now</button>
+            </div>
+          </div>`;
+      }),
+      ...schedDirects.map((dm) => {
+        const remMs = new Date(dm.scheduled_for).getTime() - serverNowMs();
+        return `
+          <div class="pending-dispatch-card">
+            <div class="pending-dispatch-left">
+              <span class="countdown-pill">
+                <span class="countdown-dot"></span>
+                <span data-countdown-until="${escapeHtml(dm.scheduled_for)}">${formatCountdownMs(
+                  remMs
+                )}</span>
+              </span>
+              <div style="min-width:0">
+                <div class="user-name">1-on-1 Official Msg &rarr; ${escapeHtml(
+                  dm.target_name || 'Member'
+                )}: ${escapeHtml(dm.title)}</div>
+                <div class="user-email" style="margin-top:2px">${escapeHtml(dm.body)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn btn-xs btn-rose" data-cancel-direct="${escapeHtml(
+                dm.id
+              )}">Cancel Message</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-sendnow-direct="${escapeHtml(
+                dm.id
+              )}">Send Right Now</button>
+            </div>
+          </div>`;
+      }),
+    ].join('');
+
+    wrap.innerHTML = cardsHtml;
+    wrap.classList.remove('hidden');
+  }
+
+  function renderDirectOfficialHistoryTable() {
+    const tbody = $('direct-history-tbody');
+    if (!tbody) return;
+
+    const all = asArray(state.broadcastInfo?.direct_messages);
+    const q = (state.filters.directSearch || '').toLowerCase();
+    const flt = state.filters.directFilter || 'all';
+    const knownUsers = new Set(asArray(state.data?.users).map((u) => String(u.id)));
+
+    const rows = all.filter((dm) => {
+      const isAppeal = dm.direction === 'inbound' || dm.kind === 'appeal';
+      if (flt === 'outbound' && isAppeal) return false;
+      if (flt === 'appeal' && !isAppeal) return false;
+      if (flt === 'scheduled' && dm.status !== 'scheduled') return false;
+      if (q) {
+        const hay = `${dm.target_name || ''} ${dm.target_email || ''} ${dm.title || ''} ${
+          dm.body || ''
+        } ${dm.admin_email || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-title">No 1-on-1 official messages match this filter</div><div>Every direct Penguin Official message, warning, suspension, ban notice, and member appeal is archived here and inside each member's drawer.</div></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map((dm) => {
+        const isAppeal = dm.direction === 'inbound' || dm.kind === 'appeal';
+        const isSched = dm.status === 'scheduled';
+        const isCanc = dm.status === 'cancelled';
+        const canInspect = dm.target_uid && knownUsers.has(String(dm.target_uid));
+        const remMs = isSched ? new Date(dm.scheduled_for).getTime() - serverNowMs() : 0;
+
+        const kindChip = isAppeal
+          ? '<span class="chip chip-violet">Member Appeal &rarr; Penguin</span>'
+          : dm.kind === 'ban'
+            ? '<span class="chip chip-rose">Penguin &rarr; Ban Notice</span>'
+            : dm.kind === 'suspension'
+              ? '<span class="chip chip-amber">Penguin &rarr; Suspension</span>'
+              : dm.kind === 'warning'
+                ? '<span class="chip chip-amber">Penguin &rarr; Warning</span>'
+                : dm.kind === 'unban'
+                  ? '<span class="chip chip-emerald">Penguin &rarr; Restored</span>'
+                  : '<span class="chip chip-cyan">Penguin &rarr; Direct Msg</span>';
+
+        const statusChip = isSched
+          ? `<span class="countdown-pill"><span class="countdown-dot"></span><span data-countdown-until="${escapeHtml(
+              dm.scheduled_for
+            )}">${formatCountdownMs(remMs)}</span></span>`
+          : isCanc
+            ? '<span class="chip">Cancelled</span>'
+            : isAppeal
+              ? '<span class="chip chip-violet">Received</span>'
+              : `<span class="chip chip-emerald">Delivered${
+                  dm.push_delivered ? ' · Push' : ''
+                }</span>`;
+
+        return `
+          <tr class="${isCanc ? 'muted' : ''}">
+            <td>
+              ${
+                canInspect
+                  ? `<button type="button" class="link-btn" style="padding:0;font-size:13.5px" data-inspect-user="${escapeHtml(
+                      dm.target_uid
+                    )}">${escapeHtml(dm.target_name || 'Member')}</button>`
+                  : `<div class="user-name">${escapeHtml(dm.target_name || 'Member')}</div>`
+              }
+              <div class="user-email">${escapeHtml(dm.target_email || '')}</div>
+            </td>
+            <td>
+              ${kindChip}
+              <div class="muted" style="font-size:11px;margin-top:3px">${escapeHtml(
+                dm.admin_email || 'Penguin'
+              )}</div>
+            </td>
+            <td style="max-width:400px">
+              <div class="user-name">${escapeHtml(dm.title)}</div>
+              <div class="user-email" style="white-space:pre-wrap;margin-top:3px">${escapeHtml(
+                dm.body
+              )}</div>
+            </td>
+            <td>${statusChip}</td>
+            <td>
+              ${
+                isSched
+                  ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-xs btn-rose" data-cancel-direct="${escapeHtml(
+                        dm.id
+                      )}">Cancel</button>
+                      <button type="button" class="btn btn-xs btn-ghost" data-sendnow-direct="${escapeHtml(
+                        dm.id
+                      )}">Send Now</button>
+                    </div>`
+                  : `<span class="muted">${fmtDateTime(
+                      dm.cancelled_at || dm.sent_at || dm.created_at
+                    )}</span>`
+              }
+            </td>
+          </tr>`;
+      })
+      .join('');
+  }
+
   function renderBroadcastSection(d = state.data) {
     const info = state.broadcastInfo || {};
     const list = asArray(info.broadcasts);
     const totalUsers = Number(info.total_users || d?.kpis?.total_users || 0);
     const pushUsers = Number(info.push_users || 0);
+    const sentCountTotal = list.filter((b) => (b.status || 'sent') === 'sent').length;
+    const schedCount =
+      list.filter((b) => b.status === 'scheduled').length +
+      asArray(info.direct_messages).filter((dm) => dm.status === 'scheduled').length;
 
-    if ($('nav-badge-broadcast')) $('nav-badge-broadcast').textContent = fmtNumber(list.length);
+    if ($('nav-badge-broadcast')) {
+      $('nav-badge-broadcast').textContent = fmtNumber(
+        schedCount > 0 ? schedCount : sentCountTotal
+      );
+      $('nav-badge-broadcast').classList.toggle('pill-alert', schedCount > 0);
+    }
     if ($('bcast-kpi-users')) $('bcast-kpi-users').textContent = fmtNumber(totalUsers);
     if ($('bcast-kpi-push')) $('bcast-kpi-push').textContent = fmtNumber(pushUsers);
-    if ($('bcast-kpi-sent')) $('bcast-kpi-sent').textContent = fmtNumber(list.length);
+    if ($('bcast-kpi-sent')) $('bcast-kpi-sent').textContent = fmtNumber(sentCountTotal);
+
+    syncBroadcastSubmitCopy();
+    renderPendingDispatchBanner();
+    renderDirectOfficialHistoryTable();
 
     const tbody = $('bcast-history-tbody');
     if (!tbody) return;
 
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-title">No global broadcasts sent yet</div><div>Use the composer above to alert every Penguin member at once in their Official Notifications chat and via push notifications.</div></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-title">No global broadcasts sent yet</div><div>Use the composer above to alert every Penguin member at once (with a 3-to-5-minute cancel safety window).</div></div></td></tr>`;
       return;
     }
 
     tbody.innerHTML = list
-      .map(
-        (b) => `
-        <tr>
-          <td style="max-width:440px">
+      .map((b) => {
+        const st = b.status || 'sent';
+        const isSched = st === 'scheduled';
+        const isCanc = st === 'cancelled';
+        const remMs = isSched ? new Date(b.scheduled_for).getTime() - serverNowMs() : 0;
+
+        const statusCell = isSched
+          ? `<span class="countdown-pill"><span class="countdown-dot"></span><span data-countdown-until="${escapeHtml(
+              b.scheduled_for
+            )}">${formatCountdownMs(remMs)}</span></span>`
+          : isCanc
+            ? '<span class="chip">Cancelled</span>'
+            : '<span class="chip chip-emerald">Broadcast Sent</span>';
+
+        return `
+        <tr class="${isCanc ? 'muted' : ''}">
+          <td style="max-width:410px">
             <div class="user-name">${escapeHtml(b.title)}</div>
-            <div class="user-email" style="white-space:pre-wrap;margin-top:3px">${escapeHtml(b.body)}</div>
+            <div class="user-email" style="white-space:pre-wrap;margin-top:3px">${escapeHtml(
+              b.body
+            )}</div>
           </td>
+          <td>${statusCell}</td>
           <td class="muted">${escapeHtml(b.admin_email || 'Super Admin')}</td>
-          <td class="num"><span class="chip chip-emerald">${fmtNumber(b.recipients_count)} members</span></td>
           <td class="num">${
-            Number(b.push_sent_count || 0) > 0
-              ? `<span class="chip chip-violet">${fmtNumber(b.push_sent_count)} / ${fmtNumber(b.push_tokens_count)}</span>`
-              : `<span class="muted">0 / ${fmtNumber(b.push_tokens_count)}</span>`
+            isCanc
+              ? '<span class="muted">0</span>'
+              : `<span class="chip chip-emerald">${fmtNumber(b.recipients_count)} members</span>`
           }</td>
-          <td class="muted">${fmtDateTime(b.created_at)}</td>
-        </tr>`
-      )
+          <td class="num">${
+            isCanc || isSched
+              ? `<span class="muted">${isSched ? (b.send_push !== false ? 'Queued' : 'Off') : '—'}</span>`
+              : Number(b.push_sent_count || 0) > 0
+                ? `<span class="chip chip-violet">${fmtNumber(
+                    b.push_sent_count
+                  )} / ${fmtNumber(b.push_tokens_count)}</span>`
+                : `<span class="muted">0 / ${fmtNumber(b.push_tokens_count)}</span>`
+          }</td>
+          <td>${
+            isSched
+              ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-xs btn-rose" data-cancel-bcast="${escapeHtml(
+                    b.id
+                  )}">Cancel</button>
+                  <button type="button" class="btn btn-xs btn-ghost" data-sendnow-bcast="${escapeHtml(
+                    b.id
+                  )}">Send Now</button>
+                </div>`
+              : `<span class="muted">${fmtDateTime(
+                  b.cancelled_at || b.sent_at || b.created_at
+                )}</span>`
+          }</td>
+        </tr>`;
+      })
       .join('');
+  }
+
+  async function refreshBroadcastHistoryOnly() {
+    if (state.isDemo || !sb) {
+      renderBroadcastSection();
+      syncCountdownLoop();
+      return;
+    }
+    try {
+      const { data: freshHist, error } = await sb.rpc('eis_get_broadcast_history');
+      if (error || !freshHist) return;
+      if (freshHist.server_now) {
+        const srvMs = new Date(freshHist.server_now).getTime();
+        if (Number.isFinite(srvMs)) {
+          state.serverClockOffsetMs = srvMs - Date.now();
+        }
+      }
+      state.broadcastInfo = {
+        total_users: Number(freshHist.total_users ?? state.broadcastInfo.total_users ?? 0),
+        push_users: Number(freshHist.push_users ?? state.broadcastInfo.push_users ?? 0),
+        broadcasts: asArray(freshHist.broadcasts),
+        direct_messages: asArray(freshHist.direct_messages),
+      };
+      renderBroadcastSection();
+      syncCountdownLoop();
+      if (state.activeDrawerUserId && !$('user-drawer')?.classList.contains('hidden')) {
+        openUserDrawer(state.activeDrawerUserId);
+      }
+    } catch (_) {}
+  }
+
+  function syncCountdownLoop() {
+    const hasScheduled =
+      asArray(state.broadcastInfo?.broadcasts).some((b) => b.status === 'scheduled') ||
+      asArray(state.broadcastInfo?.direct_messages).some((dm) => dm.status === 'scheduled');
+
+    if (!hasScheduled) {
+      if (state.countdownTimer) {
+        clearInterval(state.countdownTimer);
+        state.countdownTimer = null;
+      }
+      return;
+    }
+
+    if (state.countdownTimer) return;
+
+    state.countdownTimer = setInterval(() => {
+      const nowMs = serverNowMs();
+      document.querySelectorAll('[data-countdown-until]').forEach((el) => {
+        const untilStr = el.getAttribute('data-countdown-until');
+        if (!untilStr) return;
+        const rem = new Date(untilStr).getTime() - nowMs;
+        el.textContent = rem > 0 ? formatCountdownMs(rem) : 'Dispatching…';
+      });
+
+      for (const b of asArray(state.broadcastInfo?.broadcasts)) {
+        if (b.status === 'scheduled' && new Date(b.scheduled_for).getTime() <= nowMs) {
+          const key = `b:${b.id}`;
+          if (!state.dispatchingIds.has(key)) {
+            state.dispatchingIds.add(key);
+            dispatchScheduledBroadcastNow(b.id, true).finally(() =>
+              state.dispatchingIds.delete(key)
+            );
+          }
+        }
+      }
+
+      for (const dm of asArray(state.broadcastInfo?.direct_messages)) {
+        if (dm.status === 'scheduled' && new Date(dm.scheduled_for).getTime() <= nowMs) {
+          const key = `d:${dm.id}`;
+          if (!state.dispatchingIds.has(key)) {
+            state.dispatchingIds.add(key);
+            dispatchScheduledDirectNow(dm.id, true).finally(() =>
+              state.dispatchingIds.delete(key)
+            );
+          }
+        }
+      }
+    }, 1000);
+  }
+
+  async function cancelScheduledBroadcast(broadcastId) {
+    if (state.isDemo) {
+      const item = asArray(state.broadcastInfo?.broadcasts).find(
+        (x) => String(x.id) === String(broadcastId)
+      );
+      if (item && item.status === 'scheduled') {
+        item.status = 'cancelled';
+        item.cancelled_at = new Date().toISOString();
+        renderAll();
+        setBroadcastStatus(`Broadcast "${item.title}" was cancelled before delivery.`, false);
+        showToast('Scheduled broadcast cancelled');
+      }
+      return;
+    }
+
+    try {
+      const { error } = await sb.rpc('eis_cancel_official_broadcast', {
+        p_broadcast_id: broadcastId,
+      });
+      if (error) throw error;
+      setBroadcastStatus('Scheduled broadcast cancelled before dispatch.', false);
+      showToast('Broadcast cancelled before delivery');
+      await refreshBroadcastHistoryOnly();
+    } catch (err) {
+      showToast(err?.message || 'Could not cancel broadcast', true);
+      await refreshBroadcastHistoryOnly();
+    }
+  }
+
+  async function dispatchScheduledBroadcastNow(broadcastId, autoTriggered = false) {
+    if (state.isDemo) {
+      const item = asArray(state.broadcastInfo?.broadcasts).find(
+        (x) => String(x.id) === String(broadcastId)
+      );
+      if (item && item.status === 'scheduled') {
+        item.status = 'sent';
+        item.sent_at = new Date().toISOString();
+        item.push_tokens_count = Number(state.broadcastInfo?.push_users || 39);
+        item.push_sent_count = item.send_push !== false ? item.push_tokens_count : 0;
+        renderAll();
+        showToast(
+          autoTriggered
+            ? `Queued broadcast "${item.title}" dispatched`
+            : `Broadcast "${item.title}" sent immediately`
+        );
+      }
+      return;
+    }
+
+    try {
+      const { error } = await sb.rpc('eis_dispatch_official_broadcast_now', {
+        p_broadcast_id: broadcastId,
+      });
+      if (error) throw error;
+      if (!autoTriggered) {
+        showToast('Broadcast dispatched immediately');
+      } else {
+        showToast('Cancel window elapsed — official broadcast dispatched');
+      }
+      await refreshBroadcastHistoryOnly();
+    } catch (err) {
+      if (!autoTriggered) {
+        showToast(err?.message || 'Failed to dispatch broadcast', true);
+      }
+      await refreshBroadcastHistoryOnly();
+    }
+  }
+
+  async function cancelScheduledDirect(msgId) {
+    if (state.isDemo) {
+      const item = asArray(state.broadcastInfo?.direct_messages).find(
+        (x) => String(x.id) === String(msgId)
+      );
+      if (item && item.status === 'scheduled') {
+        item.status = 'cancelled';
+        item.cancelled_at = new Date().toISOString();
+        renderAll();
+        showToast('Scheduled 1-on-1 official message cancelled');
+      }
+      return;
+    }
+
+    try {
+      const { error } = await sb.rpc('eis_cancel_direct_official_message', {
+        p_msg_id: msgId,
+      });
+      if (error) throw error;
+      showToast('Scheduled official message cancelled');
+      await refreshBroadcastHistoryOnly();
+    } catch (err) {
+      showToast(err?.message || 'Could not cancel message', true);
+      await refreshBroadcastHistoryOnly();
+    }
+  }
+
+  async function dispatchScheduledDirectNow(msgId, autoTriggered = false) {
+    if (state.isDemo) {
+      const item = asArray(state.broadcastInfo?.direct_messages).find(
+        (x) => String(x.id) === String(msgId)
+      );
+      if (item && item.status === 'scheduled') {
+        item.status = 'sent';
+        item.sent_at = new Date().toISOString();
+        item.push_delivered = item.send_push !== false;
+        renderAll();
+        showToast('1-on-1 official message delivered');
+      }
+      return;
+    }
+
+    try {
+      const { error } = await sb.rpc('eis_dispatch_direct_official_message_now', {
+        p_msg_id: msgId,
+      });
+      if (error) throw error;
+      if (!autoTriggered) showToast('Official message sent right away');
+      await refreshBroadcastHistoryOnly();
+    } catch (err) {
+      if (!autoTriggered) showToast(err?.message || 'Could not send message', true);
+      await refreshBroadcastHistoryOnly();
+    }
   }
 
   async function handleSendBroadcast(ev) {
@@ -3017,85 +4012,103 @@
     const title = ($('bcast-title')?.value || '').trim();
     const body = ($('bcast-body')?.value || '').trim();
     const sendPush = Boolean($('bcast-send-push')?.checked);
+    const delayMins = Number(state.selectedBroadcastDelay ?? 3);
 
     if (!title || !body) {
       setBroadcastStatus('Please enter both an Alert Title and an Official Message.', true);
       return;
     }
 
+    const totalReach = Number(state.broadcastInfo?.total_users || state.data?.kpis?.total_users || 0);
+
     if (state.isDemo) {
-      setBroadcastStatus('Demo Preview Mode: sign in to Live EIS to broadcast alerts to real members.', true);
+      const nowMs = serverNowMs();
+      const schedIso = new Date(nowMs + delayMins * 60 * 1000).toISOString();
+      const newEntry = {
+        id: `bcast-demo-${Date.now()}`,
+        admin_email: 'sergiobrey7@gmail.com',
+        title,
+        body,
+        status: delayMins > 0 ? 'scheduled' : 'sent',
+        delay_minutes: delayMins,
+        send_push: sendPush,
+        scheduled_for: schedIso,
+        sent_at: delayMins === 0 ? new Date(nowMs).toISOString() : null,
+        recipients_count: totalReach || 48,
+        push_tokens_count: Number(state.broadcastInfo?.push_users || 39),
+        push_sent_count: delayMins === 0 && sendPush ? 39 : 0,
+        created_at: new Date(nowMs).toISOString(),
+      };
+      state.broadcastInfo.broadcasts = [newEntry, ...asArray(state.broadcastInfo.broadcasts)];
+      $('bcast-title').value = '';
+      $('bcast-body').value = '';
+      updateBroadcastPreview();
+      renderAll();
+      setBroadcastStatus(
+        delayMins > 0
+          ? `Demo Preview: Queued with a ${delayMins}-minute cancel countdown! Click "Cancel Broadcast" above anytime before 00:00.`
+          : `Demo Preview: Broadcast "${title}" sent immediately!`,
+        false
+      );
+      showToast(
+        delayMins > 0
+          ? `Queued (${delayMins}m cancel window active)`
+          : 'Broadcast sent immediately'
+      );
       return;
     }
 
-    const totalReach = Number(state.broadcastInfo?.total_users || state.data?.kpis?.total_users || 0);
-    const confirmed = window.confirm(
-      `Send official Penguin alert "${title}" to all ${totalReach || ''} Penguin members now?`
-    );
-    if (!confirmed) return;
+    if (delayMins === 0) {
+      const confirmed = window.confirm(
+        `Send official Penguin alert "${title}" IMMEDIATELY (no cancel window) to all ${totalReach || ''} Penguin members?`
+      );
+      if (!confirmed) return;
+    }
 
     const btn = $('bcast-submit');
     const lbl = btn.querySelector('.btn-label');
     const spn = btn.querySelector('.btn-spinner');
     btn.disabled = true;
-    lbl.textContent = 'Broadcasting to all members…';
+    lbl.textContent =
+      delayMins > 0 ? `Queuing (${delayMins}-min cancel window)…` : 'Broadcasting to all members…';
     spn.classList.remove('hidden');
 
     try {
       const { data: rpcData, error: rpcErr } = await sb.rpc('eis_broadcast_official_message', {
         p_title: title,
         p_body: body,
+        p_delay_minutes: delayMins,
+        p_send_push: sendPush,
       });
       if (rpcErr) throw rpcErr;
-
-      const recipientsCount = Number(rpcData?.recipients_count ?? 0);
-      const broadcastId = rpcData?.broadcast_id ? String(rpcData.broadcast_id) : '';
-      let pushNote = 'In-app Official Chat delivery complete.';
-
-      if (sendPush) {
-        lbl.textContent = 'Dispatching phone push notifications…';
-        try {
-          const { data: pushRes, error: pushErr } = await sb.functions.invoke('send-push', {
-            body: { mode: 'broadcast', title, body, broadcastId },
-          });
-          if (pushErr) {
-            pushNote = 'In-app delivered; push dispatch reported a partial warning.';
-          } else {
-            const sentCount = Number(pushRes?.sentCount ?? 0);
-            const totalTokens = Number(pushRes?.totalTokens ?? 0);
-            pushNote = `${sentCount}/${totalTokens} active phone push notifications sent.`;
-          }
-        } catch (_) {
-          pushNote = 'In-app delivered to everyone.';
-        }
-      }
 
       $('bcast-title').value = '';
       $('bcast-body').value = '';
       updateBroadcastPreview();
 
-      setBroadcastStatus(
-        `Official alert delivered to ${recipientsCount.toLocaleString()} Penguin members! ${pushNote}`,
-        false
-      );
-      showToast(`Broadcast sent to ${recipientsCount.toLocaleString()} members`);
-
-      const { data: freshHist } = await sb.rpc('eis_get_broadcast_history');
-      if (freshHist) {
-        state.broadcastInfo = {
-          total_users: Number(freshHist.total_users ?? totalReach),
-          push_users: Number(freshHist.push_users ?? 0),
-          broadcasts: asArray(freshHist.broadcasts),
-        };
-        renderBroadcastSection();
+      if (rpcData?.status === 'scheduled') {
+        setBroadcastStatus(
+          `Queued for ${Number(rpcData.recipients_count ?? totalReach).toLocaleString()} members! You have ${delayMins} minutes to click "Cancel Broadcast" above before delivery.`,
+          false
+        );
+        showToast(`Broadcast queued (${delayMins}-min cancel window)`);
+      } else {
+        const recipientsCount = Number(rpcData?.recipients_count ?? totalReach);
+        setBroadcastStatus(
+          `Official alert delivered immediately to ${recipientsCount.toLocaleString()} Penguin members!`,
+          false
+        );
+        showToast(`Broadcast sent to ${recipientsCount.toLocaleString()} members`);
       }
+
+      await refreshBroadcastHistoryOnly();
     } catch (err) {
       setBroadcastStatus(err?.message || 'Failed to send official broadcast.', true);
       showToast('Broadcast failed', true);
     } finally {
       btn.disabled = false;
-      lbl.textContent = 'Broadcast Official Alert to Everyone';
       spn.classList.add('hidden');
+      syncBroadcastSubmitCopy();
     }
   }
 
@@ -3264,51 +4277,375 @@
       st.classList.remove('hidden');
     };
 
-    if (state.isDemo) {
-      setStatus('Demo Preview Mode: sign in to Live EIS to message members.', true);
-      return;
-    }
-
     const targetUid = ($('dmsg-target-uid')?.value || '').trim();
     const targetName = $('dmsg-target-label')?.textContent || 'Member';
     const title = ($('dmsg-title')?.value || '').trim();
     const body = ($('dmsg-body')?.value || '').trim();
     const sendPush = Boolean($('dmsg-send-push')?.checked);
+    const delayMins = Number(state.selectedDirectDelay ?? 3);
 
     if (!targetUid || !title || !body) {
       setStatus('Title and message are required.', true);
       return;
     }
 
+    if (state.isDemo) {
+      const nowMs = serverNowMs();
+      const targetUser = asArray(state.data?.users).find(
+        (u) => String(u.id) === String(targetUid)
+      );
+      const dmEntry = {
+        id: `dm-demo-${Date.now()}`,
+        target_uid: targetUid,
+        target_name: targetUser?.display_name || targetName,
+        target_email: targetUser?.email || '',
+        direction: 'outbound',
+        kind: 'direct',
+        admin_email: 'sergiobrey7@gmail.com',
+        title,
+        body,
+        status: delayMins > 0 ? 'scheduled' : 'sent',
+        delay_minutes: delayMins,
+        send_push: sendPush,
+        push_delivered: delayMins === 0 && sendPush,
+        scheduled_for: new Date(nowMs + delayMins * 60 * 1000).toISOString(),
+        sent_at: delayMins === 0 ? new Date(nowMs).toISOString() : null,
+        created_at: new Date(nowMs).toISOString(),
+      };
+      state.broadcastInfo.direct_messages = [
+        dmEntry,
+        ...asArray(state.broadcastInfo.direct_messages),
+      ];
+      renderAll();
+      setStatus(
+        delayMins > 0
+          ? `Queued for ${targetName} (${delayMins}-min cancel window active)!`
+          : `Official Penguin message delivered to ${targetName}!`,
+        false
+      );
+      showToast(
+        delayMins > 0
+          ? `Queued for ${targetName} (${delayMins}m cancel window)`
+          : `Official message sent to ${targetName}`
+      );
+      setTimeout(closeDirectMsgModal, 900);
+      return;
+    }
+
     const btn = $('dmsg-submit-btn');
     if (btn) btn.disabled = true;
     try {
-      const { error } = await sb.rpc('eis_send_official_message_to_user', {
+      const { data: rpcRes, error } = await sb.rpc('eis_send_official_message_to_user', {
         p_target_uid: targetUid,
         p_title: title,
         p_body: body,
+        p_delay_minutes: delayMins,
+        p_send_push: sendPush,
       });
       if (error) throw error;
 
-      if (sendPush) {
-        await sb.functions
-          .invoke('send-push', {
-            body: {
-              type: 'official_broadcast',
-              toUid: targetUid,
-              title,
-              body,
-              data: { isOfficial: 'true', fromName: 'Penguin' },
-            },
-          })
-          .catch(() => {});
-      }
-
-      setStatus(`Official Penguin message delivered to ${targetName}!`, false);
-      showToast(`Official message sent to ${targetName}`);
-      setTimeout(closeDirectMsgModal, 1100);
+      const isSched = rpcRes?.status === 'scheduled';
+      setStatus(
+        isSched
+          ? `Queued for ${targetName}! You have ${delayMins} minutes to cancel if needed.`
+          : `Official Penguin message delivered immediately to ${targetName}!`,
+        false
+      );
+      showToast(
+        isSched
+          ? `Queued for ${targetName} (${delayMins}m cancel window)`
+          : `Official message sent to ${targetName}`
+      );
+      await refreshBroadcastHistoryOnly();
+      setTimeout(closeDirectMsgModal, 1000);
     } catch (err) {
       setStatus(err?.message || 'Failed to send official message.', true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     CORPORATE ACCOUNT MODERATION & APPEAL ENFORCEMENT MODAL
+     ------------------------------------------------------------------------ */
+  function selectModActionOption(action) {
+    state.selectedModAction = action;
+    document.querySelectorAll('#mod-action-grid .mod-action-opt').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.action === action);
+    });
+    const submitLbl = $('mod-user-submit-btn')?.querySelector('.btn-label');
+    if (submitLbl) {
+      submitLbl.textContent = `Apply: ${formatModActionLabel(action)}`;
+    }
+  }
+
+  function openModerateUserModal(targetUid, reportId = '', preselectAction = '', defaultReason = '') {
+    const u = asArray(state.data?.users).find((x) => String(x.id) === String(targetUid));
+    if (!u) {
+      showToast('Member record not found', true);
+      return;
+    }
+
+    if ($('mod-target-uid')) $('mod-target-uid').value = String(u.id);
+    if ($('mod-report-id')) $('mod-report-id').value = reportId ? String(reportId) : '';
+    if ($('mod-target-name')) {
+      $('mod-target-name').textContent = u.display_name || u.email || 'Penguin Member';
+    }
+
+    const modSt = effectiveModerationStatus(u);
+    if ($('mod-target-meta')) {
+      $('mod-target-meta').textContent =
+        modSt === 'suspended' && u.banned_until
+          ? `Suspended until ${fmtDateTime(u.banned_until)} · ${fmtNumber(
+              u.reports_received || 0
+            )} reports`
+          : `${u.email || 'No email'} · ${fmtNumber(u.reports_received || 0)} reports · ${fmtNumber(
+              u.warning_count || 0
+            )} warnings`;
+    }
+
+    const badgeEl = $('mod-target-badge');
+    if (badgeEl) {
+      if (modSt === 'banned') {
+        badgeEl.className = 'chip chip-rose';
+        badgeEl.textContent = u.ban_source === 'anti_mod' ? 'Modded APK Ban' : 'Banned';
+      } else if (modSt === 'suspended') {
+        badgeEl.className = 'chip chip-amber';
+        badgeEl.textContent = 'Suspended';
+      } else if (modSt === 'warned') {
+        badgeEl.className = 'chip chip-amber';
+        badgeEl.textContent = 'Warned';
+      } else {
+        badgeEl.className = 'chip chip-emerald';
+        badgeEl.textContent = 'Active';
+      }
+    }
+
+    const appealBox = $('mod-appeal-callout');
+    const appealTxt = $('mod-appeal-text');
+    const hasAppeal =
+      String(u.appeal_status || '').toLowerCase() === 'pending' && u.appeal_message;
+    if (appealBox && appealTxt) {
+      if (hasAppeal) {
+        appealTxt.textContent = u.appeal_message;
+        appealBox.classList.remove('hidden');
+      } else {
+        appealTxt.textContent = '';
+        appealBox.classList.add('hidden');
+      }
+    }
+
+    const chosenAction =
+      preselectAction ||
+      (hasAppeal ? 'unban' : modSt === 'banned' || modSt === 'suspended' ? 'unban' : 'warn');
+    selectModActionOption(chosenAction);
+
+    if ($('mod-reason-input')) {
+      $('mod-reason-input').value =
+        defaultReason ||
+        (chosenAction === 'unban'
+          ? 'Appeal reviewed and approved — account access restored.'
+          : u.ban_reason || '');
+    }
+
+    const stBox = $('mod-user-status');
+    if (stBox) {
+      stBox.classList.add('hidden');
+      stBox.textContent = '';
+    }
+
+    $('moderate-user-modal')?.classList.remove('hidden');
+  }
+
+  function closeModerateUserModal() {
+    $('moderate-user-modal')?.classList.add('hidden');
+  }
+
+  async function executeModerationAction({ targetUid, action, reason, reportId = null }) {
+    const cleanReason =
+      (reason || '').trim() ||
+      (action === 'unban'
+        ? 'Account reviewed and restored by Penguin Trust & Safety.'
+        : 'Violation of Penguin Community Guidelines.');
+
+    if (state.isDemo) {
+      const u = asArray(state.data?.users).find((x) => String(x.id) === String(targetUid));
+      if (!u) return;
+      const nowIso = new Date().toISOString();
+      let hours = null;
+      let untilIso = null;
+      let dmTitle = 'Penguin Trust & Safety Notice';
+      let dmKind = 'direct';
+
+      if (action === 'warn') {
+        u.warning_count = Number(u.warning_count || 0) + 1;
+        if (effectiveModerationStatus(u) === 'active') u.moderation_status = 'warned';
+        dmTitle = 'Official Community Warning';
+        dmKind = 'warning';
+      } else if (action.startsWith('suspend_')) {
+        hours =
+          action === 'suspend_24h'
+            ? 24
+            : action === 'suspend_3d'
+              ? 72
+              : action === 'suspend_7d'
+                ? 168
+                : 720;
+        untilIso = new Date(Date.now() + hours * 3600 * 1000).toISOString();
+        u.moderation_status = 'suspended';
+        u.banned_until = untilIso;
+        u.ban_reason = cleanReason;
+        u.ban_source = 'admin';
+        u.banned_at = nowIso;
+        u.is_online = false;
+        u.appeal_status = null;
+        dmTitle = 'Account Temporarily Suspended';
+        dmKind = 'suspension';
+      } else if (action === 'ban') {
+        u.moderation_status = 'banned';
+        u.banned_until = null;
+        u.ban_reason = cleanReason;
+        u.ban_source = 'admin';
+        u.banned_at = nowIso;
+        u.is_online = false;
+        u.appeal_status = null;
+        dmTitle = 'Account Permanently Banned';
+        dmKind = 'ban';
+      } else if (action === 'unban') {
+        u.moderation_status = 'active';
+        u.banned_until = null;
+        u.ban_reason = null;
+        u.ban_source = null;
+        u.banned_at = null;
+        if (u.appeal_status === 'pending') u.appeal_status = 'approved';
+        dmTitle = 'Account Access Restored';
+        dmKind = 'unban';
+      } else if (action === 'reject_appeal') {
+        u.appeal_status = 'rejected';
+        dmTitle = 'Account Appeal Reviewed';
+        dmKind = 'direct';
+      }
+
+      for (const r of asArray(state.data?.reports)) {
+        if (String(r.reported_user_id) === String(targetUid)) {
+          r.reported_moderation_status = u.moderation_status;
+          r.reported_banned_until = u.banned_until;
+          r.reported_ban_source = u.ban_source;
+          r.reported_warning_count = u.warning_count;
+          r.reported_appeal_status = u.appeal_status;
+          if (
+            ['warn', 'suspend_24h', 'suspend_3d', 'suspend_7d', 'suspend_30d', 'ban'].includes(
+              action
+            ) &&
+            (reportId ? String(r.id) === String(reportId) : r.status === 'open')
+          ) {
+            r.status = 'action_taken';
+            r.admin_notes = `${formatModActionLabel(action)}: ${cleanReason}`;
+            r.reviewed_at = nowIso;
+          }
+        }
+      }
+
+      state.data.kpis.open_reports = asArray(state.data.reports).filter(
+        (r) => r.status === 'open'
+      ).length;
+      state.data.kpis.restricted_users = asArray(state.data.users).filter((x) => {
+        const st = effectiveModerationStatus(x);
+        return st === 'banned' || st === 'suspended';
+      }).length;
+      state.data.kpis.pending_appeals = asArray(state.data.users).filter(
+        (x) => String(x.appeal_status || '') === 'pending'
+      ).length;
+      state.data.kpis.tamper_bans = asArray(state.data.users).filter(
+        (x) => effectiveModerationStatus(x) === 'banned' && x.ban_source === 'anti_mod'
+      ).length;
+
+      state.data.moderation_actions = [
+        {
+          id: `ma-demo-${Date.now()}`,
+          target_uid: u.id,
+          target_name: u.display_name,
+          target_email: u.email,
+          admin_email: 'sergiobrey7@gmail.com',
+          action,
+          reason: cleanReason,
+          duration_hours: hours,
+          banned_until: untilIso,
+          created_at: nowIso,
+        },
+        ...asArray(state.data.moderation_actions),
+      ];
+
+      state.broadcastInfo.direct_messages = [
+        {
+          id: `dm-demo-${Date.now()}`,
+          target_uid: u.id,
+          target_name: u.display_name,
+          target_email: u.email,
+          direction: 'outbound',
+          kind: dmKind,
+          admin_email: 'sergiobrey7@gmail.com',
+          title: dmTitle,
+          body: cleanReason,
+          status: 'sent',
+          send_push: true,
+          push_delivered: true,
+          sent_at: nowIso,
+          created_at: nowIso,
+        },
+        ...asArray(state.broadcastInfo.direct_messages),
+      ];
+
+      renderAll();
+      showToast(`${formatModActionLabel(action)} applied to ${u.display_name || 'member'}`);
+      return;
+    }
+
+    const { error } = await sb.rpc('eis_moderate_user', {
+      p_target_uid: targetUid,
+      p_action: action,
+      p_reason: cleanReason,
+      p_report_id: reportId || null,
+    });
+    if (error) throw error;
+
+    showToast(`${formatModActionLabel(action)} applied`);
+    await loadDashboard(true);
+  }
+
+  async function handleModerateUserSubmit(ev) {
+    ev.preventDefault();
+    const stBox = $('mod-user-status');
+    const setStatus = (msg, isErr) => {
+      if (!stBox) return;
+      stBox.className = `bcast-status-box ${isErr ? 'bcast-status-err' : 'bcast-status-ok'}`;
+      stBox.textContent = msg;
+      stBox.classList.remove('hidden');
+    };
+
+    const targetUid = ($('mod-target-uid')?.value || '').trim();
+    const reportId = ($('mod-report-id')?.value || '').trim();
+    const reason = ($('mod-reason-input')?.value || '').trim();
+    const action = state.selectedModAction || 'warn';
+
+    if (!targetUid || !reason) {
+      setStatus('Please provide an official policy reason for the member.', true);
+      return;
+    }
+
+    const btn = $('mod-user-submit-btn');
+    if (btn) btn.disabled = true;
+    try {
+      await executeModerationAction({
+        targetUid,
+        action,
+        reason,
+        reportId: reportId || null,
+      });
+      setStatus(`${formatModActionLabel(action)} recorded and sent via Penguin Official.`, false);
+      setTimeout(closeModerateUserModal, 800);
+    } catch (err) {
+      setStatus(err?.message || 'Moderation action failed.', true);
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -3590,6 +4927,61 @@
           officialMsgEl.dataset.officialMsgUid,
           officialMsgEl.dataset.officialMsgName
         );
+        return;
+      }
+      const openModEl = e.target.closest('[data-open-moderate-uid]');
+      if (openModEl) {
+        openModerateUserModal(
+          openModEl.dataset.openModerateUid,
+          openModEl.dataset.openModerateReport || '',
+          openModEl.dataset.openModerateAction || '',
+          openModEl.dataset.openModerateReason || ''
+        );
+        return;
+      }
+      const quickModEl = e.target.closest('[data-quick-mod-uid]');
+      if (quickModEl) {
+        const act = quickModEl.dataset.quickModAction || 'unban';
+        openModerateUserModal(
+          quickModEl.dataset.quickModUid,
+          '',
+          act,
+          act === 'unban'
+            ? 'Appeal reviewed and approved — account access restored.'
+            : 'Appeal reviewed — current restriction upheld under Community Guidelines.'
+        );
+        return;
+      }
+      const cancelBcastEl = e.target.closest('[data-cancel-bcast]');
+      if (cancelBcastEl) {
+        cancelBcastEl.disabled = true;
+        cancelScheduledBroadcast(cancelBcastEl.dataset.cancelBcast).finally(() => {
+          cancelBcastEl.disabled = false;
+        });
+        return;
+      }
+      const sendNowBcastEl = e.target.closest('[data-sendnow-bcast]');
+      if (sendNowBcastEl) {
+        sendNowBcastEl.disabled = true;
+        dispatchScheduledBroadcastNow(sendNowBcastEl.dataset.sendnowBcast, false).finally(() => {
+          sendNowBcastEl.disabled = false;
+        });
+        return;
+      }
+      const cancelDirectEl = e.target.closest('[data-cancel-direct]');
+      if (cancelDirectEl) {
+        cancelDirectEl.disabled = true;
+        cancelScheduledDirect(cancelDirectEl.dataset.cancelDirect).finally(() => {
+          cancelDirectEl.disabled = false;
+        });
+        return;
+      }
+      const sendNowDirectEl = e.target.closest('[data-sendnow-direct]');
+      if (sendNowDirectEl) {
+        sendNowDirectEl.disabled = true;
+        dispatchScheduledDirectNow(sendNowDirectEl.dataset.sendnowDirect, false).finally(() => {
+          sendNowDirectEl.disabled = false;
+        });
       }
     });
 
@@ -3679,7 +5071,47 @@
       const btn = e.target.closest('[data-tpl]');
       if (btn) applyBroadcastTemplate(btn.dataset.tpl);
     });
+    $('bcast-delay-group')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-delay]');
+      if (!btn) return;
+      $('bcast-delay-group')
+        .querySelectorAll('.delay-pill')
+        .forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.selectedBroadcastDelay = Number(btn.dataset.delay || 0);
+      syncBroadcastSubmitCopy();
+    });
+    $('dmsg-delay-group')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-delay]');
+      if (!btn) return;
+      $('dmsg-delay-group')
+        .querySelectorAll('.delay-pill')
+        .forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.selectedDirectDelay = Number(btn.dataset.delay || 0);
+    });
+    $('direct-history-search')?.addEventListener('input', (e) => {
+      state.filters.directSearch = e.target.value;
+      renderDirectOfficialHistoryTable();
+    });
+    bindPillGroup('direct-history-filter', 'directFilter', renderDirectOfficialHistoryTable);
     $('bcast-form')?.addEventListener('submit', handleSendBroadcast);
+
+    $('close-moderate-user-modal')?.addEventListener('click', closeModerateUserModal);
+    $('moderate-user-modal')?.addEventListener('click', (e) => {
+      if (e.target === $('moderate-user-modal')) closeModerateUserModal();
+    });
+    $('mod-action-grid')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (btn) selectModActionOption(btn.dataset.action);
+    });
+    $('mod-reason-presets')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-reason]');
+      if (btn && $('mod-reason-input')) {
+        $('mod-reason-input').value = btn.dataset.reason;
+      }
+    });
+    $('moderate-user-form')?.addEventListener('submit', handleModerateUserSubmit);
 
     $('close-drawer')?.addEventListener('click', closeUserDrawer);
     $('drawer-backdrop')?.addEventListener('click', closeUserDrawer);
@@ -3709,6 +5141,7 @@
         closeUserDrawer();
         closePasswordModal();
         closeDirectMsgModal();
+        closeModerateUserModal();
       }
     });
   }

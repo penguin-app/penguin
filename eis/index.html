@@ -659,6 +659,9 @@
               <select id="users-status-filter" class="select-input" aria-label="Filter users by status">
                 <option value="all">All Members</option>
                 <option value="online">Online Now</option>
+                <option value="restricted">Suspended / Banned</option>
+                <option value="appeals">Pending Appeal</option>
+                <option value="warned">Warned</option>
                 <option value="reported">Was Reported</option>
                 <option value="reporter">Filed a Report</option>
               </select>
@@ -813,9 +816,35 @@
             <span class="mini-kpi-sub" id="rep-kpi-reporters-sub">0 distinct accounts reported</span>
           </article>
           <article class="mini-kpi liquid-glass">
-            <span class="mini-kpi-lbl">People Who Reported</span>
-            <span class="mini-kpi-val" id="rep-kpi-reporters">0</span>
-            <span class="mini-kpi-sub" id="rep-kpi-blocks-sub">0 peer blocks recorded</span>
+            <span class="mini-kpi-lbl">Restricted &amp; Appeals</span>
+            <span class="mini-kpi-val" id="rep-kpi-restricted">0</span>
+            <span class="mini-kpi-sub" id="rep-kpi-appeals-sub">0 pending appeals &middot; 0 anti-mod bans</span>
+          </article>
+        </div>
+
+        <div class="split-grid">
+          <article class="card frosted-surface">
+            <div class="card-head">
+              <div>
+                <span class="section-tag tag-violet">Trust &amp; Safety Appeals</span>
+                <h3 class="card-title">Pending Appeals &amp; Restricted Accounts</h3>
+                <p class="card-sub">Suspended, permanently banned, or modded-APK auto-banned members &amp; incoming review requests</p>
+              </div>
+              <span class="badge-pill badge-violet" id="appeals-count-pill">0 active</span>
+            </div>
+            <div id="appeals-restricted-list" class="compact-list"></div>
+          </article>
+
+          <article class="card liquid-glass">
+            <div class="card-head">
+              <div>
+                <span class="section-tag">Audit Log</span>
+                <h3 class="card-title">Recent Enforcement Actions</h3>
+                <p class="card-sub">Warnings, timed suspensions, bans, and account restorations</p>
+              </div>
+              <span class="badge-subtle" id="rep-kpi-reporters">0 reporters</span>
+            </div>
+            <div id="moderation-audit-list" class="compact-list"></div>
           </article>
         </div>
 
@@ -1061,6 +1090,8 @@
           </article>
         </div>
 
+        <div id="pending-dispatch-banner" class="pending-dispatch-wrap hidden" role="region" aria-label="Queued official messages within cancel window"></div>
+
         <div class="broadcast-grid">
           <div class="card frosted-surface">
             <div>
@@ -1106,6 +1137,21 @@
                   required
                   placeholder="Write the official update, tip, or announcement that every Penguin member should receive&hellip;"
                 ></textarea>
+              </div>
+
+              <div>
+                <div class="bcast-field-head">
+                  <label>Safety Cancel Window (Undo Before Dispatch)</label>
+                  <span class="bcast-counter">Server-scheduled via pg_cron</span>
+                </div>
+                <div class="delay-selector" id="bcast-delay-group" role="radiogroup" aria-label="Broadcast cancel window">
+                  <button type="button" class="delay-pill active" data-delay="3">3-Min Cancel Window</button>
+                  <button type="button" class="delay-pill" data-delay="5">5-Min Cancel Window</button>
+                  <button type="button" class="delay-pill" data-delay="0">Send Immediately</button>
+                </div>
+                <div class="delay-hint" id="bcast-delay-hint">
+                  Holds for 3 minutes with a one-click <strong>Cancel</strong> countdown before broadcasting to everyone (still sends automatically if you close this tab).
+                </div>
               </div>
 
               <label class="bcast-toggle-box">
@@ -1158,8 +1204,8 @@
         <div class="card frosted-surface">
           <div class="toolbar">
             <div>
-              <h3 class="card-title">Official Broadcast History</h3>
-              <p class="card-sub">Audit log of global alerts sent to all Penguin members</p>
+              <h3 class="card-title">Global Official Broadcast History</h3>
+              <p class="card-sub">Permanent record of every scheduled, sent, and cancelled announcement from Penguin to all members</p>
             </div>
           </div>
 
@@ -1168,13 +1214,51 @@
               <thead>
                 <tr>
                   <th>Alert Title &amp; Message</th>
+                  <th>Status</th>
                   <th>Sent By</th>
-                  <th class="num">In-App Delivered</th>
+                  <th class="num">In-App Reach</th>
                   <th class="num">Push Sent</th>
-                  <th>Dispatched At</th>
+                  <th>Timestamp / Action</th>
                 </tr>
               </thead>
               <tbody id="bcast-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card frosted-surface">
+          <div class="toolbar">
+            <div>
+              <span class="section-tag tag-violet">1-on-1 Official Archive</span>
+              <h3 class="card-title">Direct Penguin &harr; Member Message &amp; Appeal History</h3>
+              <p class="card-sub">Complete history of private Penguin Official messages, warnings, suspensions, bans, and member review appeals</p>
+            </div>
+            <div class="filter-row">
+              <div class="search-box" style="min-width:220px">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="direct-history-search" type="search" placeholder="Filter by member, title, or message&hellip;" />
+              </div>
+              <div class="pill-group" id="direct-history-filter">
+                <button type="button" class="filter-pill active" data-val="all">All</button>
+                <button type="button" class="filter-pill" data-val="outbound">Penguin &rarr; Member</button>
+                <button type="button" class="filter-pill" data-val="appeal">Member Appeals</button>
+                <button type="button" class="filter-pill" data-val="scheduled">In Cancel Window</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Direction &amp; Type</th>
+                  <th>Official Message / Appeal</th>
+                  <th>Status</th>
+                  <th>Timestamp / Action</th>
+                </tr>
+              </thead>
+              <tbody id="direct-history-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -1264,6 +1348,14 @@
           <span class="field-label">Official Message</span>
           <textarea id="dmsg-body" class="bcast-textarea" style="min-height:96px" maxlength="2000" required placeholder="Write the verified Penguin Official message for this member&hellip;"></textarea>
         </label>
+        <label class="field">
+          <span class="field-label">Safety Cancel Window</span>
+          <div class="delay-selector" id="dmsg-delay-group" role="radiogroup" aria-label="Direct message cancel window">
+            <button type="button" class="delay-pill active" data-delay="3">3-Min Window</button>
+            <button type="button" class="delay-pill" data-delay="5">5-Min Window</button>
+            <button type="button" class="delay-pill" data-delay="0">Immediate</button>
+          </div>
+        </label>
         <label class="bcast-toggle-box">
           <input id="dmsg-send-push" type="checkbox" checked />
           <div>
@@ -1274,6 +1366,98 @@
         <div id="dmsg-status" class="bcast-status-box hidden" role="status"></div>
         <button type="submit" id="dmsg-submit-btn" class="btn btn-primary btn-block">
           <span class="btn-label">Send via Penguin Official</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Corporate Account Moderation & Appeal Enforcement Modal -->
+  <div id="moderate-user-modal" class="eis-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mod-user-modal-title">
+    <div class="eis-modal-card mod-modal-card frosted-surface">
+      <div class="drawer-head">
+        <div>
+          <span class="section-tag tag-rose">Trust &amp; Safety Enforcement</span>
+          <h3 id="mod-user-modal-title" class="card-title">Moderate Member Account</h3>
+        </div>
+        <button type="button" id="close-moderate-user-modal" class="icon-btn" aria-label="Close moderation modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="moderate-user-form" class="auth-form" style="margin-top:14px">
+        <input id="mod-target-uid" type="hidden" />
+        <input id="mod-report-id" type="hidden" />
+
+        <div class="mod-target-summary">
+          <div>
+            <div class="user-name" id="mod-target-name">Penguin Member</div>
+            <div class="user-email" id="mod-target-meta">Current standing: Active</div>
+          </div>
+          <span id="mod-target-badge" class="chip chip-emerald">Active</span>
+        </div>
+
+        <div id="mod-appeal-callout" class="mod-appeal-box hidden">
+          <div class="mod-appeal-lbl">Member Review Appeal</div>
+          <div id="mod-appeal-text" class="mod-appeal-copy"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Enforcement Action</span>
+          <div class="mod-action-grid" id="mod-action-grid">
+            <button type="button" class="mod-action-opt active" data-action="warn">
+              <span class="mod-opt-title">Official Warning</span>
+              <span class="mod-opt-sub">Logs strike &amp; sends formal notice</span>
+            </button>
+            <button type="button" class="mod-action-opt" data-action="suspend_24h">
+              <span class="mod-opt-title">Suspend 24 Hours</span>
+              <span class="mod-opt-sub">Temporary lock, auto-lifts in 24h</span>
+            </button>
+            <button type="button" class="mod-action-opt" data-action="suspend_3d">
+              <span class="mod-opt-title">Suspend 3 Days</span>
+              <span class="mod-opt-sub">Temporary lock, auto-lifts in 72h</span>
+            </button>
+            <button type="button" class="mod-action-opt" data-action="suspend_7d">
+              <span class="mod-opt-title">Suspend 7 Days</span>
+              <span class="mod-opt-sub">1-week cool-off restriction</span>
+            </button>
+            <button type="button" class="mod-action-opt" data-action="suspend_30d">
+              <span class="mod-opt-title">Suspend 30 Days</span>
+              <span class="mod-opt-sub">30-day account suspension</span>
+            </button>
+            <button type="button" class="mod-action-opt mod-opt-danger" data-action="ban">
+              <span class="mod-opt-title">Permanent Ban</span>
+              <span class="mod-opt-sub">Blocks chats, calls &amp; matching</span>
+            </button>
+            <button type="button" class="mod-action-opt mod-opt-restore" data-action="unban">
+              <span class="mod-opt-title">Unban / Restore</span>
+              <span class="mod-opt-sub">Approves appeal &amp; unlocks now</span>
+            </button>
+            <button type="button" class="mod-action-opt" data-action="reject_appeal">
+              <span class="mod-opt-title">Reject Appeal</span>
+              <span class="mod-opt-sub">Keep current restriction active</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Quick Reason Presets</span>
+          <div class="bcast-templates" id="mod-reason-presets" style="margin:2px 0 4px">
+            <button type="button" class="bcast-tpl-btn" data-reason="Harassment or disrespectful behavior reported in chat">Harassment</button>
+            <button type="button" class="bcast-tpl-btn" data-reason="Spam, scam links, or off-platform solicitation">Spam / Links</button>
+            <button type="button" class="bcast-tpl-btn" data-reason="Unofficial or modified Penguin APK / client tampering detected">Modded APK</button>
+            <button type="button" class="bcast-tpl-btn" data-reason="Impersonation or non-compliant profile photos">Fake Profile</button>
+            <button type="button" class="bcast-tpl-btn" data-reason="Appeal reviewed and approved — welcome back to Penguin">Appeal Approved</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Official Reason &amp; Notice Shown to Member</span>
+          <textarea id="mod-reason-input" class="bcast-textarea" style="min-height:78px" maxlength="600" required placeholder="State the policy reason (logged in audit history and sent to the member via Penguin Official)&hellip;"></textarea>
+        </label>
+
+        <div id="mod-user-status" class="bcast-status-box hidden" role="status"></div>
+
+        <button type="submit" id="mod-user-submit-btn" class="btn btn-primary btn-block">
+          <span class="btn-label">Apply Moderation Action</span>
         </button>
       </form>
     </div>
