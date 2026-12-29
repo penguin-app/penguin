@@ -129,6 +129,20 @@
           lens.style.setProperty('--ix', '30%');
           lens.style.setProperty('--iy', '25%');
         }
+        // Release clicked-button focus so leaving the drawer always collapses it automatically
+        if (document.activeElement && sidebar.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      });
+
+      // Prevent pointer clicks inside the drawer from pinning focus open
+      sidebar.addEventListener('click', (e) => {
+        if (e.detail > 0) {
+          const ctrl = e.target.closest('button, a');
+          if (ctrl && typeof ctrl.blur === 'function') {
+            ctrl.blur();
+          }
+        }
       });
     }
 

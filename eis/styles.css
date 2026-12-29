@@ -956,13 +956,13 @@ code {
 
 @media (min-width: 961px) {
   .sidebar:hover,
-  .sidebar:focus-within {
+  .sidebar:has(:focus-visible) {
     width: var(--rail-expanded-w);
     background: var(--rail-bg-open);
   }
 
   [data-theme="light"] .sidebar:hover,
-  [data-theme="light"] .sidebar:focus-within {
+  [data-theme="light"] .sidebar:has(:focus-visible) {
     box-shadow:
       0 0 0 1px rgba(15, 23, 42, 0.07),
       0 24px 52px rgba(15, 23, 42, 0.15),
@@ -982,7 +982,7 @@ code {
 
 @media (min-width: 961px) {
   .sidebar:hover .rail-reveal,
-  .sidebar:focus-within .rail-reveal {
+  .sidebar:has(:focus-visible) .rail-reveal {
     opacity: 1;
     transform: translateX(0);
     pointer-events: auto;
@@ -1103,7 +1103,7 @@ code {
 }
 
 @media (min-width: 961px) {
-  .sidebar:not(:hover):not(:focus-within) .nav-group-label {
+  .sidebar:not(:hover):not(:has(:focus-visible)) .nav-group-label {
     height: 8px;
     padding: 0;
     opacity: 0;
